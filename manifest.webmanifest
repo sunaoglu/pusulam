@@ -1,0 +1,17 @@
+{
+  "name": "Pusulam",
+  "short_name": "Pusulam",
+  "description": "Kişisel bütçe ve harcama takibi",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./#ozet",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F2F7",
+  "theme_color": "#E6EBF5",
+  "icons": [
+    { "src": "pusulam-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "pusulam-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
