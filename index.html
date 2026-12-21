@@ -3753,6 +3753,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
   /* ---------- kayıt ---------- */
   function setStatus(s,t){var el=$('status');el.setAttribute('data-s',s);$('statusTxt').textContent=t;var f=$('saveFab');if(f){f.setAttribute('data-s',s);f.querySelector('.sf-t').textContent=s==='saving'?'Kaydediliyor…':s==='saved'?'Kaydedildi':s==='error'?'Tekrar dene':'Kaydet'}}
   var fabWait=false;
+  window.__pusPending=function(){return Object.keys(pending).length>0};
   function flushAll(){Object.keys(pending).forEach(function(k){clearTimeout(timers[k]);var kk=/^\d+$/.test(k)?+k:k;flush(kk)})}
   var _atN=0;function stampAt(k){if(typeof k!=='number'||!state.v[k])return;var t=Date.now();Object.keys(state.v[k]).forEach(function(key){(state.v[k][key]||[]).forEach(function(e){if(!(e.at>0))e.at=t+(_atN++%1000)/1000})});(state.cards[k]||[]).forEach(function(e){if(!(e.at>0))e.at=t+(_atN++%1000)/1000})}
   function queueSave(k){
@@ -9025,7 +9026,7 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
   var HB_KAT={turkiye:'Türkiye',dunya:'Dünya',piyasa:'Piyasalar'};
   var HB_KL={yakit:'Yakıt',kira:'Kira',fatura:'Faturalar',market:'Market',ulasim:'Ulaşım',maas:'Maaş',faiz:'Faiz/mevduat',altin:'Altın',doviz:'Döviz'};
   var HB_RDK='pus_haber_okundu';
-  function hbS(){return hbS.o||(hbS.o={d:null,oz:null,rawo:null,u:'',at:0,ft:0,tr:0,busy:false,p:null,err:false,cache:false,cu:'',cp:null,f:'all',n:60})}
+  function hbS(){return hbS.o||(hbS.o={d:null,oz:null,rawo:null,yo:null,mk:false,u:'',at:0,ft:0,tr:0,busy:false,p:null,err:false,cache:false,cu:'',cp:null,f:'all',n:60})}
   /* haber adresleri: guncel.json'un bulunduğu klasördeki haberler.json ve haber-ozet.json */
   function hbUrls(){try{var g=gvGet(),s=g&&g.url;if(!s||!gvUrlOk(s))return null;var u=new URL(s);u.search='';u.hash='';
     var k=u.href.replace(/[^\/]*$/,''),h=k+'haberler.json',o=k+'haber-ozet.json';return gvUrlOk(h)?{k:k,h:h,o:o}:null}catch(x){return null}}
@@ -9046,6 +9047,48 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
     return M.length?{at:hbT(o.guncellendi),k:hbStr(o.kapsam,40),M:M}:null}
   /* özet en çok h saatlik olmalı */
   function hbOzOk(oz,h){return !!(oz&&oz.at&&Date.now()-oz.at<h*36e5)}
+  /* ---- v4.5 · Özeti cihazda hazırlama ----
+     Bilgisayardaki zamanlanmış özet (haber-ozet.json) 08:00, 13:00 ve 19:00'da (Türkiye saati) yazılır; bilgisayar kapalıysa gelmez.
+     Uygulama açıldığında son saatin özeti yoksa, indirilen haber başlıklarından burada derlenir (hbMake). "Özeti yenile" ile elle de
+     hazırlanır. Yapay zekâ kullanılmaz, hiçbir yere veri gönderilmez; sonuç yalnızca bu cihazda, haber kaydının içinde (y) saklanır. */
+  function hbSlot(now){var D=864e5,z=108e5,t=now+z,g=Math.floor(t/D)*D,h=(t-g)/36e5;return g-z+(h>=19?19:h>=13?13:h>=8?8:-5)*36e5}
+  function hbOz(h){var S=hbS(),c=S.oz,y=S.yo,sl=hbSlot(Date.now()),x;
+    if(c&&y)x=c.at>=sl&&!(y.man&&y.at>c.at)?c:(y.at>c.at?y:c);else x=c||y;return hbOzOk(x,h)?x:null}
+  var HB_STOP={icin:1,'için':1,daha:1,olan:1,oldu:1,yeni:1,gore:1,'göre':1,sonra:1,kadar:1,'günü':1,'bugün':1,yüzde:1,milyar:1,milyon:1,dolar:1,lira:1,'türkiye':1,ekonomi:1,'şirket':1,artan:1,olarak:1};
+  function hbLow(s){return String(s||'').replace(/İ/g,'i').replace(/I/g,'ı').toLowerCase()}
+  function hbTok(s){var o={};hbLow(s).replace(/['’‘][a-zçğıöşü]*/g,' ').split(/[^a-z0-9çğıöşüâîû]+/).forEach(function(w){if(w.length>=4&&!HB_STOP[w]&&!/^\d+$/.test(w))o[w.slice(0,5)]=1});return Object.keys(o)}
+  function hbSim(a,b){var n=0;a.forEach(function(w){if(b.indexOf(w)>=0)n++});return n>=3||(n>=2&&n/Math.max(1,Math.min(a.length,b.length))>=.5)}
+  var HB_MAK=/enflasyon|tüfe|üfe\b|fiyat endeks|merkez bankas|tcmb|faiz|asgari ücret|emekli|vergi (oran|dilim|düzen|art|ind)|kdv|ötv|hazine|bütçe açı|borç stoku|cari açı|cari denge|büyüme|işsizlik|ihracat|petrol|akaryakıt|benzin|motorin|doğalgaz|elektrik|(^| )zam( |mı|lar|$)|(^| )altın(ın|da)?( |$)|euro bölgesi|(^| )fed( |$)|kira (art|zam)|konut (fiyat|satış|kredi)|kredi (faiz|kart)/;
+  var HB_ZAYIF=/\?|işte |neden |hissesi|hisseleri|tavsiyesi|hedefliyor|video|canlı/;
+  var HB_ATLA=/resmi gazete.de bugün|60 saniyede|günün özeti|piyasalarda bugün|köşe/;
+  function hbMetin(s){s=String(s||'').trim();if(!s)return '';var i=Math.max(s.lastIndexOf('. '),s.lastIndexOf('! '));
+    if(/[.!?]$/.test(s)&&!/\.\.\.$/.test(s))return s;if(i>=50)return s.slice(0,i+1);return s.replace(/[\s.…,;:]+$/,'')+'…'}
+  function hbMake(D,man){if(!D||!D.L.length)return null;var ref=D.at||Date.now(),h=12,R;
+    function win(){return D.L.filter(function(x){return x.at&&ref-x.at<h*36e5&&!HB_ATLA.test(hbLow(x.t))})}
+    R=win();if(R.length<8){h=24;R=win()}if(R.length<3)return null;
+    var T=R.map(function(x){return hbTok(x.t)}),G=[],A=R.map(function(x,i){var t=hbLow(x.t),s=0;
+      if(x.imp)s+=4;if(HB_MAK.test(t)){s+=3;if(/\d/.test(t))s+=1}s+=Math.min(2,x.kl.length)*.5;if(x.oz)s+=1.5;else s-=1.5;if(x.kat!=='dunya')s+=1;if(HB_ZAYIF.test(t))s-=3;s+=.8*(1-(ref-x.at)/(h*36e5));
+      return {i:i,x:x,s:s}});
+    /* aynı olayı anlatan haberler tek maddede; kaç ayrı kaynak yazdıysa o kadar öne çıkar */
+    A.sort(function(a,b){return b.s-a.s}).forEach(function(a){for(var k=0;k<G.length;k++)if(hbSim(T[G[k].i],T[a.i])){G[k].src[a.x.src]=1;if(!G[k].x.oz&&a.x.oz)G[k].x=a.x;return}
+      var o={};o[a.x.src]=1;G.push({i:a.i,x:a.x,s:a.s,src:o})});
+    G.forEach(function(g){g.n=Object.keys(g.src).length;g.s+=(g.n-1)*2.5});G.sort(function(a,b){return b.s-a.s});
+    var out=[],ns={},nk={};[[2,2],[3,3],[9,9]].forEach(function(l){G.forEach(function(g){if(out.length>=5||out.indexOf(g)>=0)return;var a=g.x.src,b=g.x.kat;
+      if((ns[a]||0)>=l[0]||(nk[b]||0)>=l[1])return;ns[a]=(ns[a]||0)+1;nk[b]=(nk[b]||0)+1;out.push(g)})});
+    return {at:Date.now(),k:'son '+h+' saat',yer:true,man:!!man,M:out.map(function(g){return {b:g.x.t.slice(0,160),m:hbMetin(g.x.oz)}})}}
+  function hbYerel(y){return y&&typeof y==='object'&&+y.at>0&&Array.isArray(y.M)&&y.M.length?{at:Math.min(+y.at,Date.now()),k:hbStr(y.k,40),yer:true,man:!!y.man,M:y.M.slice(0,8).map(function(m){return {b:hbStr(m&&m.b,160),m:hbStr(m&&m.m,700)}})}:null}
+  /* haberler yeni indirildiyse ve son saatin (08/13/19) özeti yoksa kendiliğinden hazırla */
+  function hbOzAuto(){var S=hbS(),sl=hbSlot(Date.now());if((S.oz&&S.oz.at>=sl)||(S.yo&&S.yo.at>=sl))return;
+    if(!S.d||!S.d.at||Date.now()-S.d.at>6*36e5)return;var y=hbMake(S.d,false);if(y)S.yo=y}
+  function hbSave(){var S=hbS();if(S.rawh)hbIdbPut({u:S.u,at:S.ft,h:S.rawh,o:S.rawo||null,y:S.yo||null})}
+  /* elle: önce haberler tazelenir, sonra özet yeniden hazırlanır */
+  function hbOzNow(){var S=hbS();if(S.mk)return;S.mk=true;hbRepaint();
+    hbFetch().then(function(ok){S.mk=false;
+      if(!ok||!S.d)toast('Haberler alınamadı, özet yenilenemedi. Bağlantını kontrol edip tekrar dene.');
+      else{var c=hbOz(36);
+        if(c&&S.d.at&&c.at>=S.d.at)toast('Özet güncel: '+hbHm(c.at)+' sonrasında yeni haber gelmedi.');
+        else{var y=hbMake(S.d,true);if(y){S.yo=y;hbSave();toast('Günün özeti yenilendi.')}else toast('Özet için yeterli haber yok.')}}
+      hbRepaint()},function(){S.mk=false;hbRepaint()})}
   /* ---- okundu (yalnızca bu cihaz) ---- */
   function hbRd(){if(hbRd.o)return hbRd.o;var a=[];try{a=JSON.parse(localStorage.getItem('pus_haber_okundu')||'[]');if(!Array.isArray(a))a=[]}catch(x){a=[]}
     hbRd.o=a.filter(function(x){return typeof x==='string'&&x.length<=64}).slice(-300);return hbRd.o}
@@ -9059,7 +9102,7 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
     return hbDb().then(function(db){return new Promise(function(res){try{var g=db.transaction('kv','readonly').objectStore('kv').get('haber_son');g.onsuccess=function(){res(g.result||null)};g.onerror=function(){res(null)}}catch(e){res(null)}})}).catch(function(){return null})}
   function hbIdbPut(v){if(!window.indexedDB)return;hbDb().then(function(db){try{db.transaction('kv','readwrite').objectStore('kv').put(v,'haber_son')}catch(e){}}).catch(function(){})}
   function hbCache(){var S=hbS(),U=hbUrls();if(!U)return Promise.resolve();if(S.cu===U.k&&S.cp)return S.cp;S.cu=U.k;
-    S.cp=hbIdbGet().then(function(c){try{if(!c||c.u!==U.k||(S.d&&S.u===U.k))return;var D=hbParse(c.h);S.d=D;S.u=U.k;S.ft=+c.at||0;S.cache=true;S.rawo=c.o||null;S.oz=c.o?hbParseOz(c.o):null;hbRepaint()}catch(x){}});
+    S.cp=hbIdbGet().then(function(c){try{if(!c||c.u!==U.k||(S.d&&S.u===U.k))return;var D=hbParse(c.h);S.d=D;S.u=U.k;S.ft=+c.at||0;S.cache=true;S.rawh=c.h;S.rawo=c.o||null;S.oz=c.o?hbParseOz(c.o):null;S.yo=hbYerel(c.y);hbRepaint()}catch(x){}});
     return S.cp}
   /* ---- okuma ---- */
   function hbJ(u){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},12000);
@@ -9072,8 +9115,8 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
         hbJ(U.h).then(function(o){return {o:o,P:hbParse(o)}}),
         hbJ(U.o).then(function(o){return {o:o,P:hbParseOz(o)}},function(e){return e&&(e.st===404||e.st===410)?{o:null,P:null}:null})])})
       .then(function(r){var H=r[0],O=r[1],U2=hbUrls();if(!U2||U2.k!==U.k)return false;
-        S.u=U.k;S.d=H.P;if(O){S.oz=O.P;S.rawo=O.o}S.at=S.ft=Date.now();S.err=false;S.cache=false;
-        hbIdbPut({u:U.k,at:S.ft,h:H.o,o:S.rawo||null});return true},
+        S.u=U.k;S.d=H.P;if(O){S.oz=O.P;S.rawo=O.o}S.at=S.ft=Date.now();S.err=false;S.cache=false;S.rawh=H.o;
+        try{hbOzAuto()}catch(x){console.error(x)}hbSave();return true},
         function(){S.err=true;return false})
       .catch(function(){S.err=true;return false})
       .then(function(ok){S.busy=false;S.p=null;hbRepaint();return ok});
@@ -9116,7 +9159,7 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
     h='<div class="hb-hd"><div class="hb-ht"><b>Ekonomi haberleri</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><button type="button" class="hb-all" data-hbgo="list" aria-label="Tüm ekonomi haberleri">Tümü'+gvSvg('chev',16,2.4)+'</button></div>';
     if(!D){h+='<div class="hb-strip hb-wait">'+(S.busy||!S.err?'<div class="hb-t hb-sk" aria-hidden="true"><i></i><i></i><i></i></div><div class="hb-t hb-sk" aria-hidden="true"><i></i><i></i><i></i></div>':
       '<div class="hb-t hb-msg"><span class="hb-tt">Haberler şu an alınamadı.</span><span class="hb-ozt">Bağlantı gelince kendiliğinden yenilenir.</span><button type="button" class="hb-tag bt hb-retry" data-hbgo="rf">Tekrar dene</button></div>')+'</div>'}
-    else{var oz=hbOzOk(S.oz,18)?S.oz:null,t='';
+    else{var oz=hbOz(18),t='';
       if(oz)t+='<button type="button" class="hb-t hb-oz" data-hbgo="ozet" aria-label="Günün özeti: Haberler sayfasında oku"><span class="hb-m"><span class="hb-src">Günün özeti</span><span class="hb-tm">'+hbRel(oz.at)+'</span></span><ul>'+oz.M.slice(0,3).map(function(m){return '<li>'+esc(m.b||m.m)+'</li>'}).join('')+'</ul><span class="hb-cta">Özetin tamamı'+gvSvg('chev',15,2.4)+'</span></button>';
       hbPick(D.L,10).forEach(function(x){t+=hbTile(x)});
       t+='<button type="button" class="hb-t hb-more" data-hbgo="list"><i>'+gvSvg('chev',22,2.4)+'</i><b>Tüm haberler</b><small>'+D.L.length+' haber · '+hbSrcN(D.L).length+' kaynak</small></button>';
@@ -9132,9 +9175,10 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
     rf.hidden=false;rf.disabled=!!S.busy;rf.classList.toggle('on',!!S.busy);rf.setAttribute('aria-busy',S.busy?'true':'false');
     var sb=[hbWhen(),D?D.L.length+' haber':'',hbStatus()].filter(Boolean).join(' · ');gvSet(sub,sb||'Türkiye ve dünyadan öne çıkan ekonomi haberleri.');
     /* günün özeti */
-    var O=hbOzOk(S.oz,36)?S.oz:null;
-    if(O){oz.hidden=false;gvSet(oz,'<div class="hb-ozh"><i class="gv-ti" style="--t:#2563D0">'+gvSvg('spark',22)+'</i><div class="gv-ht"><b>Günün özeti</b><small>Claude ile hazırlandı · '+esc(gvWhen2(O.at))+(O.k?' · '+esc(O.k):'')+'</small></div></div><ol class="hb-ozl">'+
+    var O=hbOz(36),rb='<button type="button" class="hb-tag bt hb-ozr" data-hbgo="oznow"'+(S.mk?' disabled aria-busy="true"':'')+'>'+(S.mk?'Hazırlanıyor…':O?'Özeti yenile':'Özeti hazırla')+'</button>';
+    if(O){oz.hidden=false;gvSet(oz,'<div class="hb-ozh"><i class="gv-ti" style="--t:#2563D0">'+gvSvg('spark',22)+'</i><div class="gv-ht"><b>Günün özeti</b><small>'+(O.yer?'Haberlerden derlendi':'Claude ile hazırlandı')+' · '+esc(gvWhen2(O.at))+(O.k?' · '+esc(O.k):'')+'</small></div>'+rb+'</div><ol class="hb-ozl">'+
       O.M.map(function(m){return '<li>'+(m.b?'<b>'+esc(m.b)+'</b>':'')+(m.m?'<span>'+esc(m.m)+'</span>':'')+'</li>'}).join('')+'</ol><p class="hb-ozn">Özet haber başlıklarından otomatik hazırlanır; yatırım tavsiyesi değildir.</p>')}
+    else if(D){oz.hidden=false;gvSet(oz,'<div class="hb-ozh" style="margin:0"><i class="gv-ti" style="--t:#2563D0">'+gvSvg('spark',22)+'</i><div class="gv-ht"><b>Günün özeti</b><small>Henüz hazırlanmadı</small></div>'+rb+'</div>')}
     else{oz.hidden=true;gvSet(oz,'')}
     if(!D){ch.hidden=true;ft.hidden=true;
       gvSet(ls,S.busy||!S.err?'<div class="hb-t hb-row hb-sk" aria-hidden="true"><i></i><i></i><i></i></div><div class="hb-t hb-row hb-sk" aria-hidden="true"><i></i><i></i><i></i></div>':
@@ -9157,7 +9201,7 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
     var f=t.getAttribute('data-hbf');if(f){var S=hbS();S.f=f;S.n=60;hbView();return}
     var id=t.getAttribute('data-hbid');if(id){hbMark(id);return}
     var go=t.getAttribute('data-hbgo');
-    if(go==='list')hbGo();else if(go==='ozet')hbGo(true);else if(go==='rf')hbFetch();else if(go==='more'){hbS().n+=60;hbView()}});
+    if(go==='list')hbGo();else if(go==='ozet')hbGo(true);else if(go==='oznow')hbOzNow();else if(go==='rf')hbFetch();else if(go==='more'){hbS().n+=60;hbView()}});
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&(state.view==='ozet'||state.view==='haber'))hbAuto()});
   setInterval(function(){if(!document.hidden)hbAuto(30*6e4)},6e4);
   window.addEventListener('online',function(){setTimeout(function(){var S=hbS();S.tr=0;hbAuto()},1500)});
@@ -10628,6 +10672,9 @@ html:not(#_) body #v-guncel .gv-sec{padding:16px 14px 14px!important;margin:0!im
 html:not(#_) body #v-haber .hb-ozc{padding:14px 14px 12px!important;margin:0!important;transition:box-shadow .3s}
 .hb-ozc.hb-fl{box-shadow:0 0 0 3px color-mix(in srgb,var(--pz-blue) 35%,transparent)!important}
 .hb-ozh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.hb-ozh>.gv-ht{flex:1;min-width:0}
+.hb-ozr{flex:none;min-height:44px;padding:6px 13px;font-size:.78rem;cursor:pointer}
+.hb-ozr[disabled]{opacity:.6;cursor:default}
 .hb-ozl{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:9px}
 .hb-ozl li{font-size:.88rem;line-height:1.42;color:var(--fg)}
 .hb-ozl li::marker{color:var(--pz-blue);font-weight:700}
@@ -11630,7 +11677,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { initializeFirestore, doc, getDocFromServer, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { initializeFirestore, doc, getDocFromServer, setDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDsUZVMbMYl-rjFhLCos6iz1vYhx56gj3Y",
@@ -11642,7 +11689,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     measurementId: "G-Y5BFFJP9D7"
   };
 
-  const APP_VERSION = "4.4";   // Her değişiklikte artır: 1.5, 1.6...
+  const APP_VERSION = "4.5";   // Her değişiklikte artır: 1.5, 1.6...
   const IS_LOCAL_TEST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 
   const app = initializeApp(firebaseConfig);
@@ -11764,7 +11811,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
   const origSetItem = (k, v) => _setItem.call(localStorage, k, v);
   const origRemoveItem = (k) => _removeItem.call(localStorage, k);
 
-  const SYSTEM_KEYS = ["pus_device_id", "pus_dirty", "pus_last_edit_ts", "pus_login_email", "pus_signed_in", "__sak", "pus_gvf", "pus_mail_seen", "pus_haber_okundu"];
+  const SYSTEM_KEYS = ["pus_device_id", "pus_dirty", "pus_last_edit_ts", "pus_login_email", "pus_signed_in", "__sak", "pus_gvf", "pus_mail_seen", "pus_haber_okundu", "pus_base"];
   const isAppKey = (k) => !k.startsWith("firebase:") && !SYSTEM_KEYS.includes(k);
 
   // Eski sürümden kalanları temizle
@@ -11786,7 +11833,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     const parsed = JSON.parse(dumpStr);
     Object.keys(localStorage).filter(isAppKey).forEach(k => origRemoveItem(k));
     Object.keys(parsed).forEach(k => origSetItem(k, parsed[k]));
-    origRemoveItem("pus_dirty");
+    markClean();
   }
 
   // Teşhis: yerel veri ile bulut arasında hangi anahtarlar farklı?
@@ -11804,54 +11851,106 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
   let pendingRemoteDump = null;
   let syncStarted = false;
   const isDirty = () => localStorage.getItem("pus_dirty") === "1";
+  // v4.5 · "pus_base": gönderilmemiş değişiklik başlamadan önceki son eşitlenmiş döküm (yalnızca bu cihazda). Üç yönlü birleştirmenin tabanı.
+  function setBase(dumpStr) { try { origSetItem("pus_base", dumpStr); } catch (e) { origRemoveItem("pus_base"); } }
+  function markClean() { origRemoveItem("pus_dirty"); origRemoveItem("pus_base"); }
 
   // ---------- Kancalar ----------
-  function onLocalChange() {
+  // v4.5 · İlk eşitleme sürerken ya da bulut okunamamışken yapılan değişiklik de "gönderilecek" diye işaretlenir (syncStarted).
+  function onLocalChange(before) {
+    if (!syncStarted) return;
+    if (!isDirty()) { if (before != null) setBase(before); origSetItem("pus_dirty", "1"); }
+    pendingRemoteDump = null;   // uzaktaki değişiklik kaybolmaz: gönderirken bulut yeniden okunup birleştirilir
     if (!isSyncReady) return;
-    origSetItem("pus_dirty", "1");
-    pendingRemoteDump = null;
     clearTimeout(window._syncDebounce);
     window._syncDebounce = setTimeout(pushLocalToCloud, 300);
   }
+  const dumpBefore = () => (syncStarted && !isDirty() ? getAppDataDump() : null);
 
   proto.setItem = function (key, value) {
+    const app = this === localStorage && isAppKey(String(key));
+    if (app && localStorage.getItem(key) === String(value)) return;
+    const before = app ? dumpBefore() : null;
     _setItem.call(this, key, value);
-    if (this === localStorage && isAppKey(String(key))) onLocalChange();
+    if (app) onLocalChange(before);
   };
 
   proto.removeItem = function (key) {
+    const app = this === localStorage && isAppKey(String(key)) && localStorage.getItem(key) !== null;
+    const before = app ? dumpBefore() : null;
     _removeItem.call(this, key);
-    if (this === localStorage && isAppKey(String(key))) onLocalChange();
+    if (app) onLocalChange(before);
   };
 
   proto.clear = function () {
     if (this !== localStorage) return _clear.call(this);
+    const before = dumpBefore();
     Object.keys(localStorage).filter(isAppKey).forEach(k => origRemoveItem(k));
-    onLocalChange();
+    onLocalChange(before);
   };
 
   // ---------- Buluta yazma ----------
+  // v4.5 · Buluttaki güncel hâl okunmadan HİÇBİR ŞEY yazılmaz. Okuma ve yazma tek bir Firestore işlemidir (transaction): çevrimdışıyken
+  // kuyruğa alınmaz, başarısız olur ve bağlantı gelince yeniden denenir. Bulutta bu cihazın bilmediği değişiklik varsa üzerine
+  // yazılmaz, kayıt düzeyinde birleştirilir; birleşen sonuç bu cihaza da uygulanır.
+  let pushing = false, pushAgain = false, mergeWaiting = false, retryTimer = null, retryN = 0;
+  function scheduleRetry() {
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(pushLocalToCloud, Math.min(60000, 5000 * Math.pow(2, retryN++)));
+  }
+  function retryNow() { if (isSyncReady && isDirty()) { retryN = 0; clearTimeout(retryTimer); pushLocalToCloud(); } }
+  window.addEventListener("online", () => setTimeout(retryNow, 800));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) retryNow(); });
+
+  async function writeMerged(dump, base) {
+    let cancelled = false, timer;
+    const work = runTransaction(db, async (tx) => {
+      const snap = await tx.get(userDocRef);
+      if (cancelled) throw new Error("zaman aşımı");
+      const cloud = snap.exists() ? (snap.data().storageDump || null) : null;
+      const out = !cloud || cloud === dump || cloud === base ? dump : mergeDumps(base, dump, cloud);
+      if (out !== cloud) {
+        const size = new Blob([out]).size;
+        if (size > 1000000) { const e = new Error("boyut"); e.pusSize = size; throw e; }
+        tx.set(userDocRef, { storageDump: out, updatedBy: CLIENT_ID, updatedAt: serverTimestamp() });
+      }
+      return out;
+    });
+    const timeout = new Promise((_, rej) => { timer = setTimeout(() => { cancelled = true; const e = new Error("zaman aşımı"); e.code = "unavailable"; rej(e); }, 25000); });
+    try { return await Promise.race([work, timeout]); } finally { clearTimeout(timer); }
+  }
+
   async function pushLocalToCloud() {
     if (!isSyncReady || !isDirty()) return;
+    if (pushing) { pushAgain = true; return; }
+    if (navigator.onLine === false) { showBadge(errText({ code: "unavailable" }), "#f87171", true); scheduleRetry(); return; }
+    pushing = true; pushAgain = false; mergeWaiting = false;
     const dump = getAppDataDump();
-    if (dump === lastKnownCloudDump) { origRemoveItem("pus_dirty"); return; }
-
-    const size = new Blob([dump]).size;
-    if (size > 1000000) {
-      showBadge("⚠️ Veri çok büyük (" + Math.round(size / 1024) + " KB). Firestore sınırı ~1 MB, kaydedilemedi!", "#f87171", true);
-      return;
-    }
-
     showBadge("⏳ Buluta gönderiliyor...", "#facc15", true);
     try {
-      await setDoc(userDocRef, { storageDump: dump, updatedBy: CLIENT_ID, updatedAt: serverTimestamp() });
-      lastKnownCloudDump = dump;
-      if (getAppDataDump() === dump) origRemoveItem("pus_dirty");
-      showBadge("☁️ Sunucuya Kaydedildi", "#4ade80");
+      const out = await writeMerged(dump, localStorage.getItem("pus_base"));
+      retryN = 0; clearTimeout(retryTimer);
+      lastKnownCloudDump = out;
+      const now = getAppDataDump();
+      if (out === dump) {
+        if (now === dump) markClean(); else { setBase(out); pushAgain = true; }
+        showBadge("☁️ Sunucuya Kaydedildi", "#4ade80");
+      } else if (now === dump && canApplyNow()) {
+        logDiff(dump, out);
+        if (applyInPlace(out, "merge")) showBadge("🔄 Diğer cihazdaki değişikliklerle birleştirildi", "#38bdf8");
+        else reloadWithLoading("Diğer cihazdaki değişikliklerle birleştiriliyor…");
+      } else {
+        mergeWaiting = true;   // taban ve işaret korunur; alandan çıkınca yeniden birleştirilip uygulanır
+        showBadge("🔄 Diğer cihazda değişiklik var, alandan çıkınca yüklenecek", "#38bdf8", true);
+      }
     } catch (e) {
       console.error("Sunucu yazma hatası:", e);
-      showBadge(errText(e), "#f87171", true);
+      if (e && e.pusSize) showBadge("⚠️ Veri çok büyük (" + Math.round(e.pusSize / 1024) + " KB). Firestore sınırı ~1 MB, kaydedilemedi!", "#f87171", true);
+      else { showBadge(errText(e), "#f87171", true); scheduleRetry(); }
+    } finally {
+      pushing = false;
     }
+    if (pushAgain && isDirty()) { clearTimeout(window._syncDebounce); window._syncDebounce = setTimeout(pushLocalToCloud, 300); }
   }
 
   function errText(e) {
@@ -11867,6 +11966,12 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
   }
 
+  // Uygulamanın henüz yazmadığı (700 ms bekleyen) kaydı varken buluttaki veri belleğe uygulanmaz
+  function canApplyNow() {
+    if (isUserEditing() || window.__pusRestoring) return false;
+    try { return !(window.__pusPending && window.__pusPending()); } catch (e) { return true; }
+  }
+
   // v3.2 · Sayfa yenilemeden uygulama: buluttaki döküm yerel depoya yazılır, uygulama aynı ekranda yeniden çizilir
   // (bağımsız kipteki veri katmanı __pusApplyCloud ile belleğini tazeler ve dinleyicileri tetikler).
   // Kanca yoksa ya da hata verirse eski yönteme (sayfayı yenileme) dönülür.
@@ -11878,47 +11983,67 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     catch (e) { console.error("[Pusulam] Yerinde güncelleme başarısız, sayfa yenilenecek:", e); return false; }
   }
 
-  // v3.2 · Üç yönlü birleştirme: ilk eşitleme sürerken bu cihazda yapılan değişiklikler korunur
-  // (pusulam_db_v2 içinde ay / ayar belgesi düzeyinde; diğer anahtarlarda anahtar düzeyinde). Değişmeyen her şey buluttan gelir.
-  function mergeDb(bStr, lStr, cStr) {
-    const B = JSON.parse(bStr || "{}") || {}, Lo = JSON.parse(lStr || "{}") || {}, C = JSON.parse(cStr || "{}") || {};
-    new Set([...Object.keys(B), ...Object.keys(Lo)]).forEach(n => {
-      const b = B[n], l = Lo[n];
-      if (!b || !l || typeof b !== "object" || typeof l !== "object") {
-        if (JSON.stringify(b) !== JSON.stringify(l)) { if (l === undefined) delete C[n]; else C[n] = l; }
-        return;
-      }
-      new Set([...Object.keys(b), ...Object.keys(l)]).forEach(id => {
-        if (JSON.stringify(b[id]) === JSON.stringify(l[id])) return;
-        if (!C[n] || typeof C[n] !== "object") C[n] = {};
-        if (l[id] === undefined) delete C[n][id]; else C[n][id] = l[id];
-      });
-    });
-    return JSON.stringify(C);
+  // v4.5 · Üç yönlü birleştirme (taban · bu cihaz · bulut). Kayıt düzeyinde: iki cihazda aynı aya girilen farklı kayıtların ikisi de kalır.
+  // Kurallar: yalnızca bir taraf değiştirdiyse o geçerlidir; ikisi de aynı alanı değiştirdiyse bu cihazınki; bir taraf silip diğeri
+  // değiştirdiyse değiştirilen kalır; tabanda olmayan ve iki tarafta farklı olan değerde buluttaki (yeni cihazın varsayılanları ezmesin).
+  // Taban yoksa (4.4'ten kalan gönderilmemiş değişiklik) hiçbir şey silinmez, çakışmada bu cihazınki geçerlidir.
+  function same(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+    const x = Object.keys(a), y = Object.keys(b);
+    return x.length === y.length && x.every(k => Object.prototype.hasOwnProperty.call(b, k) && same(a[k], b[k]));
   }
-  function mergeDumps(baseStr, localStr, cloudStr) {
-    try {
-      const B = JSON.parse(baseStr), Lo = JSON.parse(localStr), C = JSON.parse(cloudStr), out = Object.assign({}, C);
-      let touched = false;
-      new Set([...Object.keys(B), ...Object.keys(Lo)]).forEach(k => {
-        if (B[k] === Lo[k]) return;
-        touched = true;
-        if (k === "pusulam_db_v2" && Lo[k] != null && C[k] != null) out[k] = mergeDb(B[k], Lo[k], C[k]);
-        else if (Lo[k] === undefined) delete out[k];
-        else out[k] = Lo[k];
-      });
-      if (!touched) return cloudStr;
-      const sorted = {};
-      Object.keys(out).sort().forEach(k => { sorted[k] = out[k]; });
-      return JSON.stringify(sorted);
-    } catch (e) {
-      console.warn("[Pusulam] Birleştirme yapılamadı, bulut sürümü kullanılıyor:", e);
-      return cloudStr;
+  const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  function idMap(arr) {   // {i:…} ya da {id:…} taşıyan kayıt listesi → Map; değilse null
+    const m = new Map();
+    for (const x of arr) {
+      const id = isObj(x) ? (x.i !== undefined ? x.i : x.id) : undefined;
+      if (id === undefined || id === null || id === "" || typeof id === "object" || m.has(String(id))) return null;
+      m.set(String(id), x);
     }
+    return m;
+  }
+  function merge3(b, l, c, localWins) {
+    if (same(l, c) || same(l, b)) return c;
+    if (same(c, b)) return l;
+    if (l === undefined) return c;
+    if (c === undefined) return l;
+    if (isObj(l) && isObj(c)) {
+      const B = isObj(b) ? b : {}, out = {};
+      new Set([...Object.keys(c), ...Object.keys(l)]).forEach(k => {
+        const v = merge3(B[k], l[k], c[k], localWins);
+        if (v !== undefined) out[k] = v;
+      });
+      return out;
+    }
+    if (Array.isArray(l) && Array.isArray(c)) {
+      const Bm = idMap(Array.isArray(b) ? b : []), Lm = idMap(l), Cm = idMap(c);
+      if (Bm && Lm && Cm) {
+        const out = [];
+        Lm.forEach((x, id) => { const v = merge3(Bm.get(id), x, Cm.get(id), localWins); if (v !== undefined) out.push(v); });
+        Cm.forEach((x, id) => { if (!Lm.has(id)) { const v = merge3(Bm.get(id), undefined, x, localWins); if (v !== undefined) out.push(v); } });
+        return out;
+      }
+      if (Array.isArray(b) && b.length === l.length && l.length === c.length) return l.map((x, i) => merge3(b[i], x, c[i], localWins));
+    }
+    return b === undefined && !localWins ? c : l;
+  }
+  // Hata olursa fırlatır: çağıran hiçbir şey yazmaz, yerel değişiklik "gönderilecek" olarak kalır.
+  function mergeDumps(baseStr, localStr, cloudStr) {
+    const B = baseStr ? JSON.parse(baseStr) : {}, Lo = JSON.parse(localStr), C = JSON.parse(cloudStr), lw = !baseStr, out = {};
+    [...new Set([...Object.keys(Lo), ...Object.keys(C)])].sort().forEach(k => {
+      let v;
+      if (k === "pusulam_db_v2" && Lo[k] != null && C[k] != null && Lo[k] !== C[k] && Lo[k] !== B[k] && C[k] !== B[k]) {
+        const cj = JSON.parse(C[k]), m = merge3(B[k] ? JSON.parse(B[k]) : undefined, JSON.parse(Lo[k]), cj, lw);
+        v = same(m, cj) ? C[k] : JSON.stringify(m);
+      } else v = merge3(B[k], Lo[k], C[k], lw);
+      if (v !== undefined) out[k] = v;
+    });
+    return JSON.stringify(out);
   }
 
   function applyRemote(dump) {
-    if (isUserEditing()) {
+    if (!canApplyNow()) {
       pendingRemoteDump = dump;
       showBadge("🔄 Diğer cihazda değişiklik var, alandan çıkınca yüklenecek", "#38bdf8", true);
       return;
@@ -11932,15 +12057,17 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
 
   document.addEventListener("focusout", () => {
     setTimeout(() => {
-      if (isUserEditing()) return;
+      if (!canApplyNow()) return;
       if (initDeferred) { runInitialApply(); return; }
+      if (mergeWaiting) { if (canApplyNow()) pushLocalToCloud(); return; }
       if (pendingRemoteDump && !isDirty()) applyRemote(pendingRemoteDump);
     }, 300);
   });
   // Odak olayı kaçarsa (ör. klavye kapanınca olay gelmezse) bekleyen güncelleme yine de uygulanır
   setInterval(() => {
-    if (isUserEditing()) return;
+    if (!canApplyNow()) return;
     if (initDeferred) runInitialApply();
+    else if (mergeWaiting) pushLocalToCloud();
     else if (pendingRemoteDump && !isDirty()) applyRemote(pendingRemoteDump);
   }, 1500);
 
@@ -11953,7 +12080,11 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
       const data = docSnap.data();
       const incoming = data.storageDump;
       if (!incoming) return;
-      if (incoming === getAppDataDump()) { lastKnownCloudDump = incoming; return; }
+      if (incoming === getAppDataDump()) {
+        lastKnownCloudDump = incoming;
+        if (!isDirty() && !docSnap.metadata.fromCache && badge && badge.dataset.s === "err") showBadge("☁️ Bulut Eşitlendi", "#4ade80");
+        return;
+      }
       if (data.updatedBy === CLIENT_ID) return;
       if (isDirty()) return;
       applyRemote(incoming);
@@ -11973,23 +12104,25 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     const d = initDeferred;
     initDeferred = null;
     if (!d) return;
-    const localNow = getAppDataDump();
-    const target = localNow === d.base ? d.cloud : mergeDumps(d.base, localNow, d.cloud);
-    logDiff(localNow, target);
+    // v4.5 · Bu arada bu cihazda değişiklik yapıldıysa buluttakiyle birleştirilerek gönderilir (pushLocalToCloud)
+    if (isDirty()) {
+      isSyncReady = true;
+      window.__pusCloudOk = true;
+      pushLocalToCloud().then(finishInitialSync);
+      return;
+    }
+    logDiff(getAppDataDump(), d.cloud);
     lastKnownCloudDump = d.cloud;
-    if (!applyInPlace(target, "initial")) {
-      if (target !== d.cloud) origSetItem("pus_dirty", "1");
-      if (!sessionStorage.getItem("pus_reloaded")) {
-        sessionStorage.setItem("pus_reloaded", "1");
-        reloadWithLoading("Buluttan veriler alınıyor…");
-        return;
-      }
+    if (!applyInPlace(d.cloud, "initial") && !sessionStorage.getItem("pus_reloaded")) {
+      sessionStorage.setItem("pus_reloaded", "1");
+      reloadWithLoading("Buluttan veriler alınıyor…");
+      return;
     }
     sessionStorage.removeItem("pus_reloaded");
     isSyncReady = true;
     window.__pusCloudOk = true;
-    if (target !== d.cloud) { origSetItem("pus_dirty", "1"); pushLocalToCloud(); }
-    else { if (!badgeNote) badgeNote = "Buluttan güncel veriler alındı"; showBadge("☁️ Bulut Eşitlendi", "#4ade80"); }
+    if (!badgeNote) badgeNote = "Buluttan güncel veriler alındı";
+    showBadge("☁️ Bulut Eşitlendi", "#4ade80");
     finishInitialSync();
   }
 
@@ -12010,7 +12143,6 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
   async function initCloudSync() {
     if (syncStarted) return;
     syncStarted = true;
-    const baseDump = getAppDataDump();
     syncUI("start");
     showBadge("🔄 Bulut kontrol ediliyor...", "#38bdf8", true);
 
@@ -12037,7 +12169,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
         lastKnownCloudDump = cloudDump;
 
         if (localDump === cloudDump) {
-          origRemoveItem("pus_dirty");
+          markClean();
           sessionStorage.removeItem("pus_reloaded");
           isSyncReady = true;
           window.__pusCloudOk = true;
@@ -12047,8 +12179,8 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
           window.__pusCloudOk = true;
           await pushLocalToCloud();
         } else {
-          initDeferred = { base: baseDump, cloud: cloudDump };
-          if (isUserEditing()) {
+          initDeferred = { cloud: cloudDump };
+          if (!canApplyNow()) {
             showBadge("🔄 Buluttan yeni veriler var, alandan çıkınca yüklenecek", "#38bdf8", true);
             syncUI("step", "Yeni veriler hazır");
             return;
@@ -12058,7 +12190,9 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
         }
       }
     } catch (e) {
+      // v4.5 · Gönderme açılır ama pushLocalToCloud her seferinde önce bulutu okur; okuyamazsa yazmaz.
       isSyncReady = true;
+      if (isDirty()) scheduleRetry();
       // v3.6 · Bulut okunamadı: pus:synced yine gönderilir, ama __pusCloudOk false kalır; kendiliğinden yazan işler
       // (Güncel veriler dosyası, kur tamamlama, eski sekme temizliği) buna bakar ve bir sonraki başarılı açılışı bekler.
       window.__pusCloudOk = false;
