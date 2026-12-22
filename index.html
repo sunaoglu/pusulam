@@ -9200,8 +9200,8 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
      Liste, veri deposundaki kampanya.json dosyasından okunur (bankaların herkese açık sayfalarından derlenir). Arama ve filtre
      bu cihazda yapılır; aranan kelime ya da kart bilgisi hiçbir yere gönderilmez. Süresi dolan kampanya gösterilmez. */
   var KM_S=[['sarj','Elektrikli şarj'],['akaryakit','Akaryakıt'],['market','Market'],['restoran','Yeme içme'],['giyim','Giyim ve kozmetik'],['eticaret','E-ticaret'],['elektronik','Elektronik'],['ev','Ev ve mobilya'],['seyahat','Seyahat'],['ulasim','Araç ve ulaşım'],['saglik','Sağlık'],['egitim','Eğitim ve kitap'],['sigorta','Sigorta'],['fatura','Fatura ve vergi'],['eglence','Eğlence ve hobi'],['nakit','Nakit avans'],['diger','Diğer']],
-    KM_T=[['','Tümü'],['indirim','İndirim'],['puan','Puan / para'],['taksit','Taksit']],KM_R={bankkart:'#C81E1E',world:'#282D83',wings:'#B3261E',saglam:'#006A4D'},
-    KM_RE={bankkart:/bankkart|ziraat/i,world:/world|vak[ıi]f/i,wings:/wings/i,saglam:/sa[ğg]lam|kuveyt/i},
+    KM_T=[['','Tümü'],['indirim','İndirim'],['puan','Puan / para'],['taksit','Taksit']],KM_R={bankkart:'#C81E1E',world:'#282D83',wings:'#B3261E',saglam:'#006A4D',bonus:'#1E7B34',maximum:'#A3195B',paraf:'#00689A'},
+    KM_RE={bankkart:/bankkart|ziraat/i,world:/world|vak[ıi]f/i,wings:/wings/i,saglam:/sa[ğg]lam|kuveyt/i,bonus:/bonus|garanti/i,maximum:/maximum|maximiles|i[şs] ?bank/i},
     /* kendi kartında geçerli olmayabilecek özel gruplar: "Kartlarım" görünümünde gizlenir, "Tümü"nde etiketle görünür */
     KM_OZ={'Ticari kart':1,'Genç':1,'Emekli':1,'Recycle Card':1,'Ace Card':1,'Like Card':1,'Yeni müşteri':1};
   function kmS(){return kmS.o||(kmS.o={d:null,busy:false,err:false,at:0,tr:0,q:'',s:'',k:'ben',t:'',n:40,open:{},from:'kartlar'})}
@@ -9234,6 +9234,21 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
     if(no!=='t'&&S.t&&x.tur!==S.t)return false;if(no!=='s'&&S.s&&x.s.indexOf(S.s)<0)return false;
     for(i=0;i<S.w.length;i++)if(x.ara.indexOf(' '+S.w[i])<0&&(S.w[i].length<4||x.ara.indexOf(S.w[i])<0))return false;
     return true}
+  /* "Gemini'ye sor": soru bu cihazda hazırlanır ve panoya kopyalanır; kullanıcı Gemini'ye kendisi yapıştırır. Harcama ve tutar içermez. */
+  function kmParaf(S){return S.k==='paraf'&&!S.d.K.some(function(k){return k.k==='paraf'})}
+  function kmSoru(S){var ad=function(re){var l=(state.cfg.cards||[]).concat(state.cfg.debit||[]).map(function(c){return String(c.name||'').trim()}).filter(function(n){return n&&(!re||re.test(n))});return l.filter(function(n,i){return l.indexOf(n)===i})},
+      K=S.d.K.filter(function(k){return k.k===S.k})[0],kart,sek=(KM_S.filter(function(x){return x[0]===S.s})[0]||[])[1],d=new Date();
+    if(S.k==='paraf')kart=(ad(/paraf/i).join(', ')||'Paraf')+' (Halkbank)';else if(K)kart=K.ad+' ('+K.banka+')';else if(S.k==='ben')kart=ad().join(', ');
+    if(!kart)kart='Paraf, '+S.d.K.map(function(k){return k.ad}).join(', ');
+    var konu=[sek&&S.s!=='diger'?sek:'',S.q?'“'+S.q+'”':''].filter(Boolean).join(' ve ');
+    return 'Bugün '+d.getDate()+' '+FULL[d.getMonth()]+' '+d.getFullYear()+'. Türkiye’de şu kartlarla '+(konu?konu+' konusunda':'tüm sektörlerde')+' bugün geçerli olan kampanyaları internette ara: '+kart+'.\n\n'+
+      (S.s==='sarj'||/sarj/.test(kmSade(S.q))?'Trugo, ZES, Eşarj, Voltrun gibi şarj firmalarının ve sadakat programlarının kendi indirimlerini de ekle.\n\n':'')+
+      'Her kampanya için bir tablo satırı yaz: kart ya da program, indirim oranı veya kazanç, en fazla tutar, son tarih, katılım şartı ve nasıl katılınacağı, resmi sayfa bağlantısı.\nSüresi dolmuş kampanyaları yazma. Son tarihini ya da resmi kaynağını bulamadıklarını “doğrulanmadı” diye ayrıca belirt. Emin olmadığın bilgiyi tahmin etme.'}
+  function kmGem(S,az){var p=kmParaf(S);return '<div class="card km-ai'+(az&&!S.hata?' az':'')+'"><div class="km-aih"><i class="gv-ti" style="--t:#2563D0">'+gvSvg('spark',22)+'</i><div class="gv-ht"><b>'+(p?'Paraf kampanyaları':'Aradığını bulamadın mı?')+'</b><small>'+(p?'Paraf’ın sitesi otomatik okunamıyor. Gemini’ye sorabilir ya da sitesine bakabilirsin.':'Seçimine göre hazır soruyu kopyalar, Gemini’yi açar; sen yapıştırıp gönderirsin.')+'</small></div></div>'+
+    '<div class="km-aib"><a class="km-a km-ap" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" data-kmai="1">Gemini’ye sor</a>'+(p?'<a class="km-a" href="https://www.paraf.com.tr/" target="_blank" rel="noopener noreferrer">Paraf’ın sitesini aç</a>':'')+'</div>'+
+    '<details class="km-aid" data-kmid="soru"'+(S.open.soru?' open':'')+'><summary>Soruyu gör</summary><textarea id="kmSoru" readonly rows="9" aria-label="Gemini’ye sorulacak soru">'+esc(kmSoru(S))+'</textarea></details></div>'}
+  function kmKopya(t){var a=document.createElement('textarea'),ok=false,f=document.activeElement;a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);
+    try{ok=document.execCommand('copy')}catch(x){}a.remove();try{if(f)f.focus({preventScroll:true})}catch(x){}return ok}
   function kmKart(x,S){var K=S.d.K.filter(function(k){return k.k===x.k})[0],kl=x.bit?kmKalan(x.bit):null,h='';
     if(x.bas&&x.bas>S.bg)h+='<span class="km-g so">'+'Başlangıç: '+kmTar(x.bas)+'</span>';
     else if(kl===null)h+='<span class="km-g mu">Bitiş tarihi belirtilmemiş</span>';
@@ -9251,18 +9266,20 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
       gvSet(ls,S.err&&!S.busy?'<div class="card hb-empty"><p>'+(S.err==='yok'?'Kampanya listesi henüz hazırlanmadı. Birazdan yeniden deneyebilirsin.':'Kampanyalar şu an alınamadı. İnternet bağlantını kontrol edip Yenile’ye dokunabilirsin.')+'</p></div>':'<div class="hb-t hb-row hb-sk" aria-hidden="true"><i></i><i></i><i></i></div><div class="hb-t hb-row hb-sk" aria-hidden="true"><i></i><i></i><i></i></div>');return}
     S.bg=kmBugun();S.ben={};D.K.forEach(function(k){S.ben[k.k]=kmBenim(k.k)});S.w=kmSade(S.q).split(/[\s,.]+/).filter(Boolean);
     $('kmSub').textContent=[D.at?'son tarama '+hbHm(D.at):'',S.err?'yenilenemedi, son kayıt gösteriliyor':''].filter(Boolean).join(' · ');
-    var chip=function(a,v,t,n,on){return '<button type="button" class="hb-chip" data-km'+a+'="'+v+'" aria-pressed="'+on+'">'+esc(t)+' <small class="num">'+n+'</small></button>'},
+    var chip=function(a,v,t,n,on){return '<button type="button" class="hb-chip" data-km'+a+'="'+v+'" aria-pressed="'+on+'">'+esc(t)+(kmParaf(S)&&a!=='k'?'':' <small class="num">'+n+'</small>')+'</button>'},
       say=function(no,fn){return D.L.filter(function(x){return kmOk(x,S,no)&&fn(x)}).length};
     f.hidden=false;
-    gvSet($('kmS'),chip('s','','Tüm sektörler',say('s',function(){return true}),!S.s)+KM_S.map(function(k){var n=say('s',function(x){return x.s.indexOf(k[0])>=0});return n||S.s===k[0]?chip('s',k[0],k[1],n,S.s===k[0]):''}).join(''));
-    gvSet($('kmK'),chip('k','ben','Kartlarım',say('k',function(x){return S.ben[x.k]&&!KM_OZ[x.ozel]}),S.k==='ben')+chip('k','','Tüm kartlar',say('k',function(){return true}),!S.k)+D.K.map(function(k){return chip('k',k.k,k.ad,say('k',function(x){return x.k===k.k}),S.k===k.k)}).join(''));
+    gvSet($('kmS'),chip('s','','Tüm sektörler',say('s',function(){return true}),!S.s)+KM_S.map(function(k){var n=say('s',function(x){return x.s.indexOf(k[0])>=0});return n||S.s===k[0]||kmParaf(S)?chip('s',k[0],k[1],n,S.s===k[0]):''}).join(''));
+    gvSet($('kmK'),chip('k','ben','Kartlarım',say('k',function(x){return S.ben[x.k]&&!KM_OZ[x.ozel]}),S.k==='ben')+chip('k','','Tüm kartlar',say('k',function(){return true}),!S.k)+D.K.map(function(k){return chip('k',k.k,k.ad,say('k',function(x){return x.k===k.k}),S.k===k.k)}).join('')+(D.K.some(function(k){return k.k==='paraf'})?'':'<button type="button" class="hb-chip" data-kmk="paraf" aria-pressed="'+(S.k==='paraf')+'">Paraf</button>'));
     gvSet($('kmT'),KM_T.map(function(k){return chip('t',k[0],k[1],say('t',function(x){return !k[0]||x.tur===k[0]}),S.t===k[0])}).join(''));
     var L=D.L.filter(function(x){return kmOk(x,S)}),R={indirim:0,puan:0,diger:1,taksit:2};
     L.sort(function(a,b){return (R[a.tur]||0)-(R[b.tur]||0)||((a.bit||'9999')<(b.bit||'9999')?-1:(a.bit||'9999')>(b.bit||'9999')?1:0)||(a.b<b.b?-1:1)});
-    c.hidden=false;c.textContent=L.length?L.length+' kampanya':'';
+    c.hidden=!L.length;c.textContent=L.length?L.length+' kampanya':'';
     var h=L.slice(0,S.n).map(function(x){return kmKart(x,S)}).join('');
-    if(!L.length)h='<div class="card hb-empty"><p>'+(S.q?'“'+esc(S.q)+'” için':'Bu seçimde')+' geçerli kampanya bulunamadı.</p><button type="button" class="hb-tag bt hb-retry" data-kmgo="sifir">Filtreleri temizle, tüm kartlarda ara</button></div>';
+    if(kmParaf(S))h=kmGem(S);
+    else if(!L.length)h=kmGem(S)+'<div class="card hb-empty"><p>'+(S.q?'“'+esc(S.q)+'” için':'Bu seçimde')+' geçerli kampanya bulunamadı.</p><button type="button" class="hb-tag bt hb-retry" data-kmgo="sifir">Filtreleri temizle, tüm kartlarda ara</button></div>';
     else if(L.length>S.n)h+='<button type="button" class="hb-mo" data-kmgo="more">Daha fazla göster ('+(L.length-S.n)+')</button>';
+    if(L.length)h=kmGem(S,1)+h;
     gvSet(ls,h);
     var bad=D.K.filter(function(k){return !k.ok}),px=(state.cfg.cards||[]).some(function(x){return /paraf/i.test(x.name)})&&!D.K.some(function(k){return k.k==='paraf'});
     ft.hidden=false;gvSet(ft,'Kaynaklar: '+D.K.map(function(k){return esc(k.ad)+' ('+esc(k.banka)+')'}).join(', ')+'. '+(bad.length?'<b>Son taramada okunamayan: '+bad.map(function(k){return esc(k.ad)}).join(', ')+'; eski kayıtları gösteriliyor.</b> ':'')+(px?'Paraf kampanyaları bu listede henüz yok; <a href="https://www.paraf.com.tr/" target="_blank" rel="noopener noreferrer">kendi sitesinden bakabilirsin</a>. ':'')+'Bilgiler sayfalardan otomatik derlenir; harcamadan önce koşulları resmi sayfadan doğrula.')}
@@ -9272,6 +9289,9 @@ ECO_IMG['amazon']="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA
     if((v=t.getAttribute('data-kmgo'))==='more')S.n+=40;else{S.n=40;S.open={};if(v==='sifir'){S.s=S.t=S.k='';}
       if((v=t.getAttribute('data-kms'))!==null)S.s=S.s===v?'':v;else if((v=t.getAttribute('data-kmk'))!==null)S.k=v;else if((v=t.getAttribute('data-kmt'))!==null)S.t=v}
     kmView()});
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-kmai]');if(!a)return;
+    if(kmKopya(kmSoru(kmS()))){toast('Soru kopyalandı. Gemini’de yapıştırıp gönder.');return}
+    e.preventDefault();kmS().open.soru=1;kmS().hata=1;kmView();var t=$('kmSoru');if(t){t.focus();t.select()}toast('Kopyalanamadı. Soruyu buradan elle kopyala.')});
   document.addEventListener('input',function(e){if(e.target.id!=='kmQ')return;var S=kmS();S.q=e.target.value.trim();S.n=40;S.open={};clearTimeout(kmS.t);kmS.t=setTimeout(kmView,120)});
   document.addEventListener('toggle',function(e){var d=e.target,i=d.getAttribute&&d.getAttribute('data-kmid');if(i){if(d.open)kmS().open[i]=1;else delete kmS().open[i]}},true);
   /* ---------- v4.4 · Ekonomi haberleri: Ana Sayfa şeridi (#hbCard) + Haberler sayfası (#v-haber) ----------
@@ -12048,6 +12068,22 @@ html[data-dev="masa"]:not(#_) body .km-ch{flex-wrap:wrap;overflow:visible;margin
 html[data-dev="masa"]:not(#_) body .km-ch .hb-chip{min-height:34px;padding:6px 11px}
 html[data-dev="masa"]:not(#_) body .km-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px 14px;align-items:stretch}
 html[data-dev="masa"]:not(#_) body .km-list>:is(.hb-mo,.hb-empty){grid-column:1/-1;justify-self:center}
+.km-ai{display:flex;flex-direction:column;gap:11px}
+html:not(#_) body #v-kampanya .km-ai{margin:0!important;padding:14px!important}
+.km-aih{display:flex;align-items:flex-start;gap:12px}.km-aih .gv-ht{flex:1;min-width:0}
+html:not(#_) body .km-aih .gv-ht small{white-space:normal;overflow:visible;line-height:1.42}
+.km-aib{display:flex;flex-wrap:wrap;gap:8px}
+.km-a.km-ap{background:var(--pz-blue);color:#fff}
+.km-aid summary{cursor:pointer;font:600 .82rem var(--body);color:var(--pz-blue);min-height:32px;display:flex;align-items:center;list-style:none}
+.km-aid summary::-webkit-details-marker{display:none}
+html:not(#_):not(#_):not(#_) body #kmSoru{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;padding:11px 12px;border:1px solid var(--pz-hair);border-radius:12px;background:var(--gv-box);color:var(--fg);font:400 .86rem/1.5 var(--body);resize:vertical}
+html[data-dev="masa"]:not(#_) body .km-list>.km-ai{grid-column:1/-1}
+.km-ai.az .km-aid{display:none}
+.km-ai.az{flex-direction:row;align-items:center;justify-content:space-between}
+.km-ai.az .km-aih{align-items:center;min-width:0}.km-ai.az .km-aih small,.km-ai.az .km-aih .gv-ti{display:none}
+.km-ai.az .km-aib{flex:none}
+html:not(#_) body #v-kampanya .km-ai.az{padding:8px 8px 8px 14px!important}
+html[data-dev="masa"]:not(#_) body .km-ai.az .km-aih small{display:block}
 /* ===== v4.4 · Banka satırları: ~%22 daha alçak (dokunma alanı ≥ 44px) ===== */
 html:not(#_) body #v-kontrol .hs-list{gap:7px}
 html:not(#_) body #v-kontrol .hs-row{gap:12px;min-height:50px;padding:8px 14px;border-radius:18px}
@@ -12151,7 +12187,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     measurementId: "G-Y5BFFJP9D7"
   };
 
-  const APP_VERSION = "5.0";   // Her değişiklikte artır: 1.5, 1.6...
+  const APP_VERSION = "5.1";   // Her değişiklikte artır: 1.5, 1.6...
   const IS_LOCAL_TEST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 
   const app = initializeApp(firebaseConfig);
