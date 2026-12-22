@@ -3097,7 +3097,8 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
   .mail-r time{flex:none;font-size:.72rem;color:var(--muted,#6b7280)}
   .mail-i.yeni .mail-r b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2563D0;margin-right:7px;vertical-align:1px}
   .mail-s{font-size:.86rem;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mail-p{font-size:.78rem;color:var(--muted,#6b7280);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mail-s{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mail-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mail-f span{padding:3px 9px;border-radius:999px;background:var(--bg,#f1f3f6);color:var(--muted,#6b7280);font-size:.76rem;font-weight:600}
   .mail-e{padding:22px 18px;color:var(--muted,#6b7280);font-size:.86rem;text-align:center}
   </style>
   <script id="pusMail">
@@ -3111,14 +3112,31 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     function when(iso){var d=new Date(iso);if(isNaN(d))return '';var n=new Date(),m=Math.round((n-d)/60000);
       if(m<1)return 'şimdi';if(m<60)return m+' dk';if(m<1440&&d.getDate()===n.getDate())return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
       var y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'dün';return d.getDate()+'.'+('0'+(d.getMonth()+1)).slice(-2)}
+    /* v4.7 · Kısa özet: gönderen, sadeleştirilmiş konu ve (varsa) ilk tutar ile tarih. Gövde metni gösterilmez; dokununca e-posta açılır.
+       Yalnızca cihazda çalışır, hiçbir metin dışarı gönderilmez. */
+    var AY='Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık',
+        TUT=/(?:[₺$€]\s?\d{1,3}(?:[.,]?\d{3})*(?:[.,]\d{1,2})?|\d{1,3}(?:[.,]?\d{3})*(?:[.,]\d{1,2})?\s?(?:TL|TRY|USD|EUR|₺|\$|€)(?![A-Za-zÇĞİÖŞÜçğıöşü]))/,
+        TAR=new RegExp('(?:^|[^\\d.,])((?:0?[1-9]|[12]\\d|3[01])(?:[./](?:0?[1-9]|1[0-2])[./](?:20)?\\d{2}|\\s(?:'+AY+')(?:\\s20\\d{2})?))(?![\\d.,]\\d)','i');
+    function kes(t,n){if(t.length<=n)return t;var c=t.slice(0,n+1),i=c.lastIndexOf(' ');return c.slice(0,i>n*.5?i:n).replace(/[\s,;:.–-]+$/,'')+'…'}
+    function duz(t){return String(t==null?'':t).replace(/[\u200b-\u200f\u2060\ufeff\u034f\u00ad]/g,'').replace(/\s+/g,' ').trim()}
+    function ozet(x){var g=duz(x.kimden).replace(/\s*<[^>]*>\s*$/,'').replace(/^["']+|["']+$/g,''),p=duz(x.onizleme),k=duz(x.konu);
+      for(var q='';q!==k;){q=k;k=k.replace(/^(?:re|fw|fwd|ynt|ilt|yan)\s*:\s*/i,'').replace(/^\[[^\]]{1,40}\]\s*/,'')}
+      k=k.replace(/^(?:sayın|değerli)\s[^,!]{1,40}[,!]\s*/i,'').replace(/[!.\s]+$/,'');
+      /* konu boşsa ya da tek başına bir şey anlatmıyorsa gövdenin ilk cümlesi */
+      if(k.length<4||/^(?:bilgilendirme|bilgi|duyuru|merhaba|selam|hakkında|konu yok|\(?no subject\)?|\(?konusuz\)?)$/i.test(k)){
+        var c=p.replace(/^(?:sayın|değerli|merhaba|selam)[^,!.]{0,40}[,!.]\s*/i,'').split(/[.!?]\s/)[0];if(c.length>3)k=c}
+      k=kes(k||'Konu yazılmamış',70);
+      var all=duz(x.konu)+' \n '+p,f=[],a=TUT.exec(all),d=TAR.exec(all);
+      if(a&&k.indexOf(a[0])<0)f.push(a[0]);if(d&&k.indexOf(d[1])<0)f.push(d[1]);
+      return {g:kes(g||'Gönderen yok',32),k:k.charAt(0).toLocaleUpperCase('tr-TR')+k.slice(1),f:f}}
     function badge(){var L=D&&D.liste||[],s=seen(),k=L.filter(function(x){return x.tarih&&x.tarih>s}).length;
       if(k>0){cnt.textContent=k>9?'9+':String(k);cnt.hidden=false;btn.setAttribute('aria-label','E-posta özeti · '+k+' yeni')}else{cnt.hidden=true;btn.setAttribute('aria-label','E-posta özeti')}}
     function render(){var L=D&&D.liste||[],s=seen();
       upd.textContent=D&&D.guncellendi?'Önemli e-postalar · son kontrol '+when(D.guncellendi):'';
-      list.innerHTML=L.length?L.map(function(x){var yeni=x.tarih&&x.tarih>s;
+      list.innerHTML=L.length?L.map(function(x){var yeni=x.tarih&&x.tarih>s,o=ozet(x);
         return '<a class="mail-i'+(yeni?' yeni':'')+'" href="https://mail.google.com/mail/u/0/#all/'+encodeURIComponent(x.id||'')+'" target="_blank" rel="noopener noreferrer">'+
-          '<div class="mail-r"><b>'+esc(x.kimden)+(x.adet>1?' ('+(+x.adet)+')':'')+'</b><time>'+esc(when(x.tarih))+'</time></div>'+
-          '<div class="mail-s">'+esc(x.konu)+'</div>'+(x.onizleme?'<div class="mail-p">'+esc(x.onizleme)+'</div>':'')+'</a>'}).join(''):
+          '<div class="mail-r"><b>'+esc(o.g)+(x.adet>1?' ('+(+x.adet)+')':'')+'</b><time>'+esc(when(x.tarih))+'</time></div>'+
+          '<div class="mail-s">'+esc(o.k)+'</div>'+(o.f.length?'<div class="mail-f">'+o.f.map(function(f){return '<span>'+esc(f)+'</span>'}).join('')+'</div>':'')+'</a>'}).join(''):
         '<p class="mail-e">Son 3 günde önemli e-posta yok.</p>'}
     window.__pusMail=function(json){var d=null;try{d=typeof json==='string'?JSON.parse(json):json}catch(e){d=null}
       if(!d||!Array.isArray(d.liste)){D=null;btn.hidden=true;cnt.hidden=true;return}
@@ -11797,7 +11815,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     measurementId: "G-Y5BFFJP9D7"
   };
 
-  const APP_VERSION = "4.6";   // Her değişiklikte artır: 1.5, 1.6...
+  const APP_VERSION = "4.7";   // Her değişiklikte artır: 1.5, 1.6...
   const IS_LOCAL_TEST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 
   const app = initializeApp(firebaseConfig);
