@@ -7,7 +7,7 @@
   "start_url": "./#ozet",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#F2F2F7",
   "theme_color": "#E6EBF5",
   "icons": [
