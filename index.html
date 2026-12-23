@@ -5248,8 +5248,13 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     var dt=$('kCarDots');if(dt)dt.addEventListener('click',function(e){var d=e.target.closest('i');if(d)kcarTo([].indexOf.call(dt.children,d),true)});
     if(window.ResizeObserver){var lw=0;new ResizeObserver(function(){var w=box.clientWidth;if(w&&w!==lw)kcarSync(false);lw=w}).observe(box)}
   }
+  /* dikey kart (en çok iki) ortada büyük, yatay kartlar iki yanda; dikey kart yoksa ya da ikiden çoksa düz sıra */
+  function kcsMini(cs){var P=[],Y=[[],[]],n=0,h=cs.map(function(c,i){var im=kcarSrc(c),t=kcarThumb(c,i);if(im&&!im.ld)P.push(t);else Y[n++%2].push(t);return t});
+    if(!P.length||P.length>2)return '<span class="kcs-mini">'+h.join('')+'</span>';
+    function yan(a){return a.length?'<span class="kcs-y">'+a.join('')+'</span>':''}
+    return '<span class="kcs-mini kcs-v'+(P.length>1?' p2':'')+(n>4?' s3':'')+'">'+yan(Y[0])+P.join('')+yan(Y[1])+'</span>'}
   function kcarRender(){var box=$('kCar');if(!box||!KC)return;kcarInit();
-    var h='<button type="button" class="kcs kcs-all" data-card="" aria-label="Tüm kartlar"><span class="kcs-st"><span class="kcs-at"><small>Tüm kartlar</small><span class="kcs-mini">'+(KC.cs.length?KC.cs:state.cfg.cards||[]).slice(0,6).map(kcarThumb).join('')+'</span></span></span></button>';
+    var h='<button type="button" class="kcs kcs-all" data-card="" aria-label="Tüm kartlar"><span class="kcs-st"><span class="kcs-at"><small>Tüm kartlar</small>'+kcsMini((KC.cs.length?KC.cs:state.cfg.cards||[]).slice(0,6))+'</span></span></button>';
     KC.cs.forEach(function(c,i){var im=kcarSrc(c),kb=kcarBase(c,im,i);
       h+='<button type="button" class="kcs kc-own'+(kb&&kcLum(kb)>.3?' kc-lt':'')+'" data-card="'+esc(c.id)+'"'+(kb?' style="--kb:'+esc(kb)+'"':'')+' aria-label="'+esc(c.name)+', dönem borcu '+money2(KC.per[c.id]||0)+' TL"><span class="kcs-st">'+(im?'<img class="kcs-im '+(im.ld?'ld':'pt')+'" src="'+im.src+'" alt="" draggable="false">':'<span class="kcs-gen" style="--kc:'+kcarCol(c,i)+'"><b>'+esc(c.name)+'</b><i></i></span>')+'</span></button>'});
     if(box._h!==h){box._h=h;box.innerHTML=h;var pend=0;
@@ -8377,7 +8382,7 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
   /* ---- görünüm ---- */
   function hsRender(){var w=$('hsWrap');if(!w||state.view!=='kontrol')return;
     var T=hsTotals(),m=state.sel,l=hsAccs(false),D=hsDebts(),h='';
-    h+='<div class="hs-head"><h2>Hesaplarım</h2><small>'+FULL[m]+' '+budgetYear()+'</small></div>';
+    h+='<div class="hs-head"><h2>Hesaplarım</h2></div>';
     h+='<div class="hs-c1"><div class="hs-hero"><div class="hs-hk"><span class="hs-hi">'+hsIco('wallet',22)+'</span><b>Elindeki para</b><span class="hs-pill">'+T.n+' hesap</span></div>'+
       '<div class="hs-big num">'+hsTL(T.tl)+'</div><p class="hs-sub">Nakit, banka ve birikim hesaplarının toplamı</p>'+
       '<div class="hs-net"><div class="hs-nk"><span class="hs-ni">'+hsIco('scale',15)+'</span>Net varlık</div><b class="num">'+hsTL(T.net)+'</b>'+
@@ -10293,7 +10298,6 @@ html[data-theme="dark"] body .thx .thq .th-sun{display:block}html[data-theme="da
 html:not(#_) body #hsWrap #czCard{order:1;margin:22px 0 0}
 .hs-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 4px 14px}
 html:not(#_) body .hs-head h2{margin:0;font-family:var(--display)!important;font-size:1.9rem;font-weight:700;letter-spacing:-.03em;color:var(--fg)}
-.hs-head small{font-size:.86rem;font-weight:500;color:var(--muted)}
 .hs-hero{position:relative;overflow:hidden;isolation:isolate;border-radius:26px;padding:20px 20px 20px;color:#fff;background:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.5px) 0 0/15px 15px,linear-gradient(135deg,#1A47BC 0%,#2457D2 55%,#3268E2 100%);box-shadow:0 18px 34px -20px rgba(29,79,196,.8)}
 .hs-hero::after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:-120px;bottom:-170px;border-radius:50%;border:44px solid rgba(255,255,255,.06);pointer-events:none}
 .hs-hero::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 40%);pointer-events:none}
@@ -10447,7 +10451,6 @@ html:not(#_) body .hs-net b{font-size:1.4rem;font-weight:700;letter-spacing:-.02
    Seçiciler html:not(#_) body #v-kontrol … ile v2.5 kurallarını (ve 380px altındaki kurallarını) geçer. */
 html:not(#_) body #v-kontrol .hs-head{margin:2px 4px 12px}
 html:not(#_) body #v-kontrol .hs-head h2{font-size:1.7rem}
-html:not(#_) body #v-kontrol .hs-head small{font-size:.78rem}
 html:not(#_) body #v-kontrol .hs-hero{border-radius:24px;padding:18px 18px 16px;background:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.5px) 0 0/15px 15px,linear-gradient(135deg,#1A47BC 0%,#2457D2 55%,#3268E2 100%);box-shadow:0 18px 34px -20px rgba(29,79,196,.8)}
 html:not(#_) body #v-kontrol .hs-hero::after{width:320px;height:320px;right:-130px;bottom:-170px;border:46px solid rgba(255,255,255,.055)}
 html:not(#_) body #v-kontrol .hs-hk{gap:10px}
@@ -10586,6 +10589,17 @@ html:not(#_) body #v-kartlar #kCar .kcm{width:82px;height:52px;border-radius:8px
 html:not(#_) body #pdVs .sub-h+.fg{margin-top:10px}
 html:not(#_) body #pdVs .fg+.ym-not{margin:10px 0 0}
 html:not(#_) body #v-kartlar #kCar .kcm.pt{width:37px;height:59px;border-radius:7px}
+html:not(#_) body #v-kartlar #kCar .kcs-at:has(.kcs-v){width:100%;box-sizing:border-box}
+html:not(#_) body #v-kartlar #kCar .kcs-mini.kcs-v{--vy:27.3%;--vp:29.1%;flex-wrap:nowrap;width:100%;max-width:340px;gap:12px}
+html:not(#_) body #v-kartlar #kCar .kcs-mini.kcs-v.s3{--vy:23%}
+html:not(#_) body #v-kartlar #kCar .kcs-mini.kcs-v.p2{--vy:21.5%;--vp:23.5%;gap:3%}
+.kcs-y{flex:0 0 var(--vy);display:flex;flex-direction:column;gap:12px}
+.s3 .kcs-y,.p2 .kcs-y{gap:8px}
+html:not(#_) body #v-kartlar #kCar .kcs-mini.kcs-v .kcm{width:100%;height:auto;aspect-ratio:1.586}
+html:not(#_) body #v-kartlar #kCar .kcs-mini.kcs-v .kcm.pt{flex:0 0 var(--vp);width:auto;height:auto;aspect-ratio:1/1.586;border-radius:11px}
+html[data-dev="masa"]:not(#_) body #v-kartlar #kCar .kcs-mini.kcs-v{max-width:290px}
+html[data-dev="masa"]:not(#_) body #v-kartlar #kCar .kcs-mini.kcs-v .kcm{border-radius:6px}
+html[data-dev="masa"]:not(#_) body #v-kartlar #kCar .kcs-mini.kcs-v .kcm.pt{border-radius:9px}
 html:not(#_) body #v-kartlar #kCar .kcs-gen{padding:20px 22px}
 html:not(#_) body #v-kartlar #kCar .kcs-gen b{font-size:1.3rem}
 html:not(#_) body #v-kartlar #kCar .kcs-gen i{left:22px;top:22px;width:46px;height:34px}
@@ -10937,7 +10951,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     measurementId: "G-Y5BFFJP9D7"
   };
 
-  const APP_VERSION = "5.6";   // Her değişiklikte artır: 1.5, 1.6...
+  const APP_VERSION = "5.7";   // Her değişiklikte artır: 1.5, 1.6...
   const IS_LOCAL_TEST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 
   const app = initializeApp(firebaseConfig);
