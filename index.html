@@ -346,21 +346,6 @@ body.has-bnav{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 @media (min-width:900px){.bnav{left:50%;right:auto;transform:translateX(-50%);width:560px;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0}}
 
 /* ---- İpuçları: hikaye halkaları (v0.14) ---- */
-.srow{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 4px;margin:6px -2px 0;scroll-snap-type:x proximity}
-.srow::-webkit-scrollbar{display:none}
-.srow[hidden]{display:none}
-.sbub{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:70px;border:0;background:none;padding:0;cursor:pointer;color:var(--fg);scroll-snap-align:start}
-.sring{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#F58529,#DD2A7B,#8134AF,#515BD4,#F58529);display:flex;align-items:center;justify-content:center;transition:transform .15s}
-.sbub.seen .sring{background:var(--line)}
-.sin{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg,var(--surface));background:var(--tcb,linear-gradient(140deg,var(--mc1),var(--mc2)));color:#fff;display:flex;align-items:center;justify-content:center}
-.sin svg{width:26px;height:26px}
-.sbub:active .sring{transform:scale(.92)}
-.slab{font:600 .7rem var(--body);max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
-.sbub:not(.seen) .slab{color:var(--fg)}
-.sbub.tc-up .sin{--tcb:linear-gradient(140deg,#E25A5A,#B23B3B)}
-.sbub.tc-dn .sin,.sbub.tc-save .sin,.sbub.tc-low .sin{--tcb:linear-gradient(140deg,#2FA37A,#1E7A59)}
-.sbub.tc-cash .sin{--tcb:linear-gradient(140deg,#C9A227,#9C7A12)}
-.sbub.tc-act .sin{--tcb:linear-gradient(140deg,#5E7CE2,#3F4DAA)}
 .sov{position:fixed;inset:0;z-index:80;background:rgba(8,12,22,.86);display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));animation:sovIn .18s ease}
 .sov[hidden]{display:none}
 @keyframes sovIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
@@ -448,10 +433,8 @@ li.er .er-ed{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;bor
 li.er .er-ed:active{background:color-mix(in srgb,var(--muted) 10%,var(--surface))}
 li.er>.r-itx,li.er>.ed-form,li.er>.fx-p{grid-column:1/-1}
 li.er .er-ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--accent);padding:0}
-html:not([data-view="ozet"]) #storyRow{display:none!important}
 .sl-logo{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 
-.sbub[class*="tc-sj"] .sin,.sbub.tc-sarj .sin{--tcb:linear-gradient(140deg,#3DDC97,#1B8F6A)}
 #story.tc-sarj{--tc:#1B8F6A}
 #story.tc-sjzes{--tc:#1C3E8A}#story.tc-sjtrugo{--tc:#1F6E8C}#story.tc-sjmonokon{--tc:#1E8079}#story.tc-sjesarj{--tc:#3A3A3E}#story.tc-sjvoltla{--tc:#A8323A}
 #story.tc-sjastor{--tc:#1F7A55}#story.tc-sjotopriz{--tc:#183A78}#story.tc-sjspark{--tc:#2F8EA3}#story.tc-sjwat{--tc:#2E3C8C}#story.tc-sjmultiforce{--tc:#5E7A12}#story.tc-sjpowersarj{--tc:#1E7D72}
@@ -459,17 +442,17 @@ html:not([data-view="ozet"]) #storyRow{display:none!important}
 #story .sl:has(.sl-brand) .sli{display:none}
 #story .sl-art{display:flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:22px;background:rgba(255,255,255,.95);color:var(--ac);box-shadow:0 8px 24px rgba(0,0,0,.25);margin-bottom:6px}
 #story .sl:has(.sl-art) .sli{display:none}
-#story.tc-ginc{--tc:#16755A}.sbub.tc-ginc .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#16755A 70%,#fff),#16755A)}
-#story.tc-gev{--tc:#C2691E}.sbub.tc-gev .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#C2691E 70%,#fff),#C2691E)}
-#story.tc-garc{--tc:#2F6FB5}.sbub.tc-garc .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#2F6FB5 70%,#fff),#2F6FB5)}
-#story.tc-gber{--tc:#E0599B}.sbub.tc-gber .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#E0599B 70%,#fff),#E0599B)}
-#story.tc-gbir{--tc:#1F8A8C}.sbub.tc-gbir .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#1F8A8C 70%,#fff),#1F8A8C)}
-#story.tc-gyat{--tc:#4A55B8}.sbub.tc-gyat .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#4A55B8 70%,#fff),#4A55B8)}
-#story.tc-gdig{--tc:#6B7280}.sbub.tc-gdig .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#6B7280 70%,#fff),#6B7280)}
-#story.tc-ghar{--tc:#B7791F}.sbub.tc-ghar .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#B7791F 70%,#fff),#B7791F)}
-#story.tc-gind{--tc:#2F855A}.sbub.tc-gind .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#2F855A 70%,#fff),#2F855A)}
-#story.tc-gpnr{--tc:#B0487A}.sbub.tc-gpnr .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#B0487A 70%,#fff),#B0487A)}
-#story.tc-gx{--tc:#6B7280}.sbub.tc-gx .sin{--tcb:linear-gradient(140deg,color-mix(in srgb,#6B7280 70%,#fff),#6B7280)}
+#story.tc-ginc{--tc:#16755A}
+#story.tc-gev{--tc:#C2691E}
+#story.tc-garc{--tc:#2F6FB5}
+#story.tc-gber{--tc:#E0599B}
+#story.tc-gbir{--tc:#1F8A8C}
+#story.tc-gyat{--tc:#4A55B8}
+#story.tc-gdig{--tc:#6B7280}
+#story.tc-ghar{--tc:#B7791F}
+#story.tc-gind{--tc:#2F855A}
+#story.tc-gpnr{--tc:#B0487A}
+#story.tc-gx{--tc:#6B7280}
 #story .sl-bd{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #story .sl-bd{display:block}:root:not([data-theme="light"]) #story .sl-bl{display:none}}
 :root[data-theme="dark"] #story .sl-bd{display:block}:root[data-theme="dark"] #story .sl-bl{display:none}
@@ -655,7 +638,6 @@ html body .bnav-fab{border-color:rgba(255,255,255,.85)!important}
 html body .tr-ind,html body .bn-ind{z-index:1;border-radius:999px}
 html body header.top .tabrow .tabs button[aria-selected="true"],html body .bnav>button.on:not(.bnav-fab){color:color-mix(in srgb,var(--mc1) var(--inkP,85%),var(--mixK,#000))!important}
 html body header.top .tabrow .tabs button[aria-selected="true"] svg,html body .bnav>button.on:not(.bnav-fab) svg{--surface:#fff}
-html body header.top .tabrow+.srow,html body header.top .srow{margin-top:0!important}
 
 /* v1.57 üst ve alt çubuk aynı yükseklikte; simgeler biraz büyük */
 html body header.top .tabrow .srch-btn{width:64px!important;height:64px!important}
@@ -1260,21 +1242,7 @@ html body header.top .tabrow [role=tab]>span,html body .bnav button[data-bv]:not
 html body header.top .tabrow [role=tab]{justify-content:center!important;align-items:center!important}
 html body .bnav button[data-bv]:not(.bnav-fab){justify-content:center!important;align-items:center!important}
 /* v2.44 ipucu kısayolu temaları */
-.slab2,.slab3{display:none}
-html[data-st] body #storyRow .sin{background:var(--surface)!important;color:#1E3A8A!important;border:0!important;box-shadow:none!important}
-html[data-theme="dark"][data-st] body #storyRow .sin{color:#9DB7F5!important}
-html[data-st] body #storyRow .sbub.seen .sin{color:var(--muted)!important}
 /* A · kısayol kartları */
-html[data-st="a"] body #storyRow .sbub{align-items:flex-start!important;gap:2px!important;background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:0 4px 12px -8px rgba(15,23,42,.25)!important;position:relative;text-align:left}
-html[data-st="a"] body #storyRow .sbub::after{content:"";position:absolute;border-radius:50%;background:#1E3A8A}
-html[data-st="a"] body #storyRow .sbub.seen::after{display:none}
-html[data-st="a"] body #storyRow .sbub.seen{opacity:.8}
-html[data-st="a"] body #storyRow .sring{padding:0!important;background:color-mix(in srgb,#1E3A8A 12%,var(--surface))!important;box-shadow:none!important}
-html[data-st="a"] body #storyRow .sbub.seen .sring{background:color-mix(in srgb,var(--fg) 6%,var(--surface))!important}
-html[data-st="a"] body #storyRow .sin{background:transparent!important}
-html[data-st="a"] body #storyRow .slab{display:none!important}
-html[data-st="a"] body #storyRow .slab2{display:block;font:500 .7rem var(--body);color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-st="a"] body #storyRow .slab3{display:block;font:700 .84rem var(--display);color:var(--fg);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* B · sade halkalar */
 /* ===== v1.85 kart yığını (Kartlar + Varlıklarım) ===== */
 html body #vbCar.dk{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;position:relative!important;display:block!important;overflow:visible!important;padding:0 0 30px!important;margin:6px 0 4px!important;scroll-snap-type:none!important;gap:0!important}
@@ -1601,7 +1569,6 @@ input.amt-bad{border-color:var(--bad)!important}.e-del.arm,.xbtn.arm:has(>svg){w
 .tabrow .srch-btn svg{width:26px;height:26px}
 .tabrow{margin-top:8px!important;margin-bottom:16px!important}
 header.top{padding-top:0!important}
-.tabrow+.srow{margin-top:-8px!important;padding-top:4px!important}
 
 .srch-btn{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,#34B27F,#1F7F5A);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,#1F7F5A 40%,transparent);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .srch{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,#000 45%,transparent);display:flex;justify-content:center;align-items:flex-start;padding:env(safe-area-inset-top,0) 0 0}
@@ -2288,7 +2255,6 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     <nav class="tabs" id="tabsR" role="tablist" aria-label="Görünüm (devamı)"></nav>
     <span class="tr-ind" id="trInd" aria-hidden="true"></span>
     </div>
-    <div class="srow" id="storyRow" role="list" aria-label="İpuçları"></div>
     <div class="chips" id="chips" aria-label="Ay seç" hidden=""></div>
     <div class="mbar" id="mBar" hidden=""><button type="button" class="mnav" data-mstep="-1" aria-label="Önceki ay">‹</button><button type="button" class="mbar-t" id="mBarT" aria-haspopup="true" aria-expanded="false"></button><button type="button" class="mnav" data-mstep="1" aria-label="Sonraki ay">›</button></div>
     <div class="mpick" id="mPick" hidden=""></div>
@@ -2301,6 +2267,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
 
 
     <section id="v-ozet" aria-labelledby="tab-ozet">
+      <div class="kx-head kt-h"><h2>Özetim</h2><button type="button" class="oz-ip" id="ozIp" hidden=""></button></div>
       <div class="bankdiff" id="bankDiff" role="alert" hidden=""></div>
       <div class="bkwarn" id="bkWarn" role="status" hidden=""></div>
       <div class="bkwarn" id="instAsk" role="status" hidden=""></div>
@@ -2381,15 +2348,14 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     </section>
 
     <section id="v-kartlar" aria-labelledby="tab-kartlar" hidden="" data-kseg="ekstre">
-      <div class="kx-head"><div><small id="kxM">Ekstreler</small><h2>Kartlarım</h2></div><div class="kx-t"><small>Toplam</small><b class="num" id="kxTot">–</b></div></div>
-      <div class="kseg" role="tablist" aria-label="Kart görünümü"><button type="button" role="tab" data-kseg="ekstre" aria-selected="true">Ekstreler</button><button type="button" role="tab" data-kseg="islem" aria-selected="false">İşlemler</button><button type="button" role="tab" data-kseg="indirim" aria-selected="false">İndirimler</button></div>
-      <button type="button" class="km-in" id="kmIn"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h7.200L20 13.300a1.600 1.600 0 0 1 0 2.300L15.600 20a1.600 1.600 0 0 1-2.300 0L4.500 11.200z"/><circle cx="8.400" cy="8.700" r="1.300"/></svg></i><span><b>Kart kampanyaları</b><small>Sektöre göre indirim ara</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <div class="kx-head kt-h"><h2>Kartlarım</h2><div class="kseg" role="tablist" aria-label="Kart görünümü"><button type="button" role="tab" data-kseg="ekstre" aria-selected="true">Ekstreler</button><button type="button" role="tab" data-kseg="islem" aria-selected="false">İşlemler</button><button type="button" role="tab" data-kseg="indirim" aria-selected="false">İndirimler</button></div></div>
       <div class="card kx-strip">
         <h2 id="kTitle">Kart ekstreleri</h2>
         <div class="kcar" id="kCar" aria-label="Kartlar: kaydırarak kart seçin"></div>
         <div class="kcar-dots" id="kCarDots" aria-hidden="true"></div>
         <div class="kci" id="kCi" aria-live="polite"></div>
       </div>
+      <button type="button" class="km-in" id="kmIn"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h7.200L20 13.300a1.600 1.600 0 0 1 0 2.300L15.600 20a1.600 1.600 0 0 1-2.300 0L4.500 11.200z"/><circle cx="8.400" cy="8.700" r="1.300"/></svg></i><span><b>Kart kampanyaları</b><small>Sektöre göre indirim ara</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <div class="ecr" id="kEcr" hidden=""></div>
       <details class="card pdet kcol ins-c" id="kInsD" hidden=""><summary><h2 id="kInsT">Taksitli işlemler</h2></summary><div class="ins-b" id="kInsB"></div></details>
       <div class="card" id="kSelBox" hidden="">
@@ -3360,8 +3326,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
   var DZ={tbH:[40,'px'],sbW:[70,'px'],sbH:[60,'px'],sbGl:[50,'%'],sbRg:[6,'px'],kaPad:[10,'px'],kaIco:[36,'px'],kaTot:[27,'px']};
   function dzApply(){try{ntApply()}catch(x){}var R=document.documentElement.style,D=(state.cfg&&state.cfg.design)||{};Object.keys(DZ).forEach(function(k){var v=D[k]!=null?D[k]:DZ[k][0];R.setProperty('--dz-'+k,DZ[k][1]==='%'?String(v/100):v+'px')})}
 
-  function ntApply(){document.documentElement.setAttribute('data-st','a');
-    try{trInd()}catch(x){}}
+  function ntApply(){try{trInd()}catch(x){}}
   function pCategorize(){
     var body=$('pBody');if(!body)return;
     PCATS.forEach(function(c){
@@ -3378,7 +3343,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     var HC=hintCfg();
     function hrow(k,title,desc,inputs,ic,tone){return '<div class="hrow t-'+(tone||'a')+'"><label class="chk"><span class="hic" aria-hidden="true">'+(ic||'•')+'</span><b>'+title+'</b><input type="checkbox" class="hsw" data-hk="'+k+'"'+(HC[k]?' checked':'')+(canWrite?'':' disabled')+'></label><p class="hint hdesc">'+desc+'</p>'+(inputs?'<div class="fg">'+inputs+'</div>':'')+'</div>'}
     h+='<details class="card pdet" id="pdHint"'+pdo('pdHint')+'><summary><h2>İpucu kuralları</h2></summary>'+
-      hrow('on','İpuçlarını göster','Açıkken ipuçları sayfanın en üstünde yuvarlak hikaye halkaları olarak görünür. Kapalıyken hiç gösterilmez.','','✦','a')+
+      hrow('on','İpuçlarını göster','Açıkken Ana Sayfa’da “Özetim” başlığının sağında ipucu düğmesi görünür; dokununca ipuçları sırayla açılır. Kapalıyken hiç gösterilmez.','','✦','a')+
       '<p class="hint">Ana Sayfa’daki ipuçlarının eşikleri. Değişimler “Aylık ortalamalar” sekmesindeki ortalamalara göre hesaplanır. Her kriteri açıp kapatabilir, marjları buradan değiştirebilirsiniz.</p>'+
       hrow('cashOn','Aylık nakit ihtiyacı','Seçili ayın kredi kartıyla ödenmeyen (peşin) harcamalarını toplayıp “bu ay yaklaşık şu kadar nakite ihtiyacınız var” ipucunu en üstte gösterir.','','₺','c')+
       hrow('cashAvgOn','Nakit ihtiyacı ortalaması','Nakit ihtiyacı ipucuna, nakit harcaması olan ayların ortalamasını ve seçili ayın ortalamadan farkını ekler.','','Ø','c')+
@@ -3807,7 +3772,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
       '<span class="lx-big num"><small>₺</small>'+(sv>=1000?new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(sv/1000)+' bin':'0')+'</span><span class="lx-k2">tasarruf edilebilir</span>'+
       '<span class="lx-s">'+(r.end<0?'Ay sonu bakiyesi eksi (<b class="num">'+money(r.end)+' ₺</b>); bu ay ayrılabilecek tutar yok.':
         mk===m?'Ay sonu kalan <b class="num">'+money(r.end)+' ₺</b>. Sonraki aylarda bakiye bunun altına inmiyor; tamamı ayrılsa da hiçbir ay eksiye düşmez.':
-        'Ay sonu kalan <b class="num">'+money(r.end)+' ₺</b>; ama en düşük ay sonu bakiyesi <b>'+FULL[mk]+'</b>’ta <b class="num">'+money(mn)+' ₺</b>. '+(sv>0?'Bu tutardan fazlası ayrılırsa '+FULL[mk]+' eksiye düşer.':'Sonraki aylar zaten eksiye düşüyor; ayrılabilecek tutar yok.'))+'</span>'+'<div class="lx-io"><div class="lx-ib"><span class="lx-il"><i class="lx-ii in">'+pzSvg('dn',13,2.4)+'</i>Gelir</span><b class="num">'+money(r.inc)+' ₺</b></div><div class="lx-ib"><span class="lx-il"><i class="lx-ii out">'+pzSvg('up',13,2.4)+'</i>Gider</span><b class="num">'+money(r.exp)+' ₺</b></div></div></div>';
+        'Ay sonu kalan <b class="num">'+money(r.end)+' ₺</b>; ama en düşük ay sonu bakiyesi <b>'+FULL[mk]+'</b>’ta <b class="num">'+money(mn)+' ₺</b>. '+(sv>0?'Bu tutardan fazlası ayrılırsa '+FULL[mk]+' eksiye düşer.':'Sonraki aylar zaten eksiye düşüyor; ayrılabilecek tutar yok.'))+'</span>'+'<div class="lx-io"><div class="lx-ib"><span class="lx-il"><i class="lx-ii in">'+pzSvg('dn',13,2.4)+'</i>Gelir</span><b class="num">'+money(r.inc)+' ₺</b></div><div class="lx-ib"><span class="lx-il"><i class="lx-ii out">'+pzSvg('up',13,2.4)+'</i>Gider</span><b class="num">'+money(r.exp)+' ₺</b></div></div></div><div class="oz-uy"></div>';
     if(false&&mode!=='past'&&safe!==null){
       var free=Math.max(0,safe),per=days>0?r2(free/days):0;
       h+='<div class="lx-day"><span>'+(mode==='now'?'Bugünden ay sonuna günlük harcama hakkı':'Bu ay günlük harcama hakkı')+'<small>Nakdi ay içinde eksiye düşürmeden · '+days+' gün</small></span><b class="num">'+money(per)+' ₺</b></div>';
@@ -3824,7 +3789,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
       tile('Önceki aya göre',dPct===null?'–':(dPct>0?'▲ %':dPct<0?'▼ %':'%')+Math.abs(dPct),pv?((dExp>0?'+':dExp<0?'−':'')+compact(Math.abs(dExp))+' · '+FULL[m-1]):'ilk ay',dPct>10?'bad':(dPct<-10?'good':''))+
       tile('Kartla ödenen',cardSh===null?'–':'%'+cardSh,'','')+
       '</div></div>';
-    var LG=$('ledger');if(LG._h!==h||!LG.firstChild){LG._h=h;LG.innerHTML=h;try{window.__iiNow&&window.__iiNow()}catch(x){}}
+    var LG=$('ledger');if(LG._h!==h||!LG.firstChild){var uy=['bankDiff','bkWarn','instAsk'].map($);LG._h=h;LG.innerHTML=h;var yv=LG.querySelector('.oz-uy');if(yv)uy.forEach(function(e){yv.appendChild(e)});try{window.__iiNow&&window.__iiNow()}catch(x){}}
     try{paintIncAvg(c,m)}catch(x){}
     try{paintAvgCard(c,m)}catch(x){}
     var cg=$('ledger').querySelector('.ck-go');if(cg)cg.onclick=function(){setView('kontrol')};
@@ -4558,7 +4523,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
   function tRow(cls,ico,lab,name,sub,val){return '<div class="sl '+cls+'"><span class="sli">'+tIco(ico)+'</span><div class="sll">'+lab+'</div>'+(name?'<div class="sln">'+name+'</div>':'')+(val?'<div class="slv num">'+val+'</div>':'')+(sub?'<div class="sls">'+sub+'</div>':'')+'</div>'}
   function paintInsight(c,m){
     var r=c[m],gel=r2(r.inc+r.disc),exp=r.exp,HC=hintCfg();
-    if(!HC.on){var sr=$('storyRow');if(sr){sr.hidden=true;sr.innerHTML=''}storyClose();return}
+    if(!HC.on){STORY.real=0;ozIpPaint();storyClose();return}
     function pc(x){return Math.round(x*100)}
     if(gel<=0&&exp<=0){storyRender([tRow('tc-none','ok','Bu ay','','Henüz veri yok','')],0,m);return}
     var cards=[];
@@ -4654,19 +4619,16 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     var box=$('story');if(!box)return;
     if(STORY.m!==m||STORY.n!==slides.length){STORY.m=m;STORY.n=slides.length;STORY.idx=0}
     box.innerHTML='<div class="sbars">'+slides.map(function(){return '<span class="sb"><i></i></span>'}).join('')+'</div><div class="shd"><span class="shi">'+tIco('spark')+'</span><b>İpuçları</b><small>'+FULL[m]+'</small></div><div class="sstage" aria-live="polite">'+slides.join('')+'</div><div class="sfoot"></div>';
-    storyRowPaint(slides,m);
+    STORY.real=real;ozIpPaint();
     if(!$('storyOv').hidden)storyGo(Math.min(STORY.idx,slides.length-1));
   }
   var sSeen={};try{sSeen=JSON.parse(localStorage.getItem('pus_sseen')||'{}')||{}}catch(x){sSeen={}}
   function sKey(m,i){var sl=$('story').querySelectorAll('.sl')[i];if(!sl)return '';return budgetYear()+'-'+m+':'+(sl.textContent||'').replace(/\s+/g,' ').slice(0,80)}
-  function storySeen(i){var k=sKey(STORY.m,i);if(!k||sSeen[k])return;sSeen[k]=1;var ks=Object.keys(sSeen);if(ks.length>300)ks.slice(0,ks.length-300).forEach(function(x){delete sSeen[x]});try{localStorage.setItem('pus_sseen',JSON.stringify(sSeen))}catch(x){}var b=document.querySelector('#storyRow [data-si="'+i+'"]');if(b)b.classList.add('seen')}
-  function storyRowPaint(slides,m){
-    var row=$('storyRow');if(!row)return;var tmp=document.createElement('div'),h='';
-    slides.forEach(function(html,i){tmp.innerHTML=html;var sl=tmp.firstChild,cls=(sl.className.match(/tc-\w+/)||['tc-intro'])[0],lab=(sl.querySelector('.sll')||{}).textContent||'İpucu',nm=(sl.querySelector('.sln')||{}).textContent||'',ic=(sl.querySelector('.sli')||{}).innerHTML||'';
-      var short=nm||lab;if(short.length>14)short=short.slice(0,13)+'…';
-      var k=budgetYear()+'-'+m+':'+(sl.textContent||'').replace(/\s+/g,' ').slice(0,80);
-      h+='<button type="button" role="listitem" class="sbub '+cls+(sSeen[k]?' seen':'')+'" data-si="'+i+'" aria-label="'+esc(lab+(nm?': '+nm:''))+'"><span class="sring"><span class="sin">'+ic+'</span></span><span class="slab">'+esc(short)+'</span><span class="slab2">'+esc(nm?lab:'İpucu')+'</span><span class="slab3">'+esc(nm||lab)+'</span></button>'});
-    row.innerHTML=h;row.hidden=!slides.length;
+  function storySeen(i){var k=sKey(STORY.m,i);if(!k||sSeen[k])return;sSeen[k]=1;var ks=Object.keys(sSeen);if(ks.length>300)ks.slice(0,ks.length-300).forEach(function(x){delete sSeen[x]});try{localStorage.setItem('pus_sseen',JSON.stringify(sSeen))}catch(x){}}
+  function ozIpPaint(){
+    var b=$('ozIp');if(!b)return;var L=STORY.real?[].map.call($('story').querySelectorAll('.sl'),function(e,i){return {i:i,s:!!sSeen[sKey(STORY.m,i)],ic:(e.querySelector('.sli')||{}).innerHTML||''}}):[],
+      Y=L.filter(function(x){return !x.s}),h='<span class="oz-o" aria-hidden="true">'+Y.concat(L.filter(function(x){return x.s})).slice(0,3).map(function(x){return '<span'+(x.s?' class="seen"':'')+'><i>'+x.ic+'</i></span>'}).join('')+'</span>'+L.length+' ipucu';
+    b.hidden=!L.length;b.setAttribute('data-si',Y.length?Y[0].i:0);b.setAttribute('aria-label',L.length+' ipucu, '+(Y.length?Y.length+' yeni':'hepsi görüldü'));if(b._h!==h){b._h=h;b.innerHTML=h}
   }
   /* ===== v1.92 · Kokpit: öncelikli ipucu, tasarruf ve ay sonu, acil durum tamponu, yıllık giderler, yıl özeti, sık kullanılan kalemler ===== */
   function qxCfg(){if(!state.cfg)return null;var k=state.cfg.kx;if(!k||typeof k!=='object'){k=state.cfg.kx={tampon:3,hide:{},yillik:[]}}if(!k.hide||typeof k.hide!=='object')k.hide={};if(!Array.isArray(k.yillik))k.yillik=[];if(!(+k.tampon>0))k.tampon=3;return k}
@@ -4838,8 +4800,8 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     setup(bn,'button[data-bv]:not(.bnav-fab)','bnInd',function(b){var ind=$('bnInd');if(!ind)return;var n=ind.parentNode,nr=n.getBoundingClientRect(),br=b.getBoundingClientRect(),w=Math.round(Math.min(br.width+2,70));lensSet(ind,Math.round(br.left-nr.left+(br.width-w)/2-n.clientLeft),Math.round(br.top-nr.top-4-n.clientTop),w,Math.round(Math.min(br.height+8,58)))});
   })();
   function storyOpen(i){var ov=$('storyOv');ov.hidden=false;document.body.classList.add('sov-open');storyGo(i||0);try{$('story').focus({preventScroll:true})}catch(x){}}
-  function storyClose(){storyStop();var ov=$('storyOv');if(ov.hidden)return;ov.hidden=true;document.body.classList.remove('sov-open')}
-  $('storyRow').addEventListener('click',function(e){var b=e.target.closest('[data-si]');if(b)storyOpen(+b.getAttribute('data-si'))});
+  function storyClose(){storyStop();var ov=$('storyOv');if(ov.hidden)return;ov.hidden=true;document.body.classList.remove('sov-open');ozIpPaint()}
+  $('ozIp').addEventListener('click',function(){storyOpen(+this.getAttribute('data-si'))});
   $('storyOv').addEventListener('click',function(e){if(e.target.closest('.sov-x')||e.target===e.currentTarget){storyClose()}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('storyOv').hidden)storyClose()});
   (function(){
@@ -5287,7 +5249,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     if(window.ResizeObserver){var lw=0;new ResizeObserver(function(){var w=box.clientWidth;if(w&&w!==lw)kcarSync(false);lw=w}).observe(box)}
   }
   function kcarRender(){var box=$('kCar');if(!box||!KC)return;kcarInit();
-    var h='<button type="button" class="kcs kcs-all" data-card="" aria-label="Tüm kartlar, toplam '+money2(KC.total)+' TL"><span class="kcs-st"><span class="kcs-at"><small>Tüm kartlar</small><b class="num">'+money2(KC.total)+'<em> ₺</em></b><span class="kcs-mini">'+KC.cs.slice(0,6).map(kcarThumb).join('')+'</span></span></span></button>';
+    var h='<button type="button" class="kcs kcs-all" data-card="" aria-label="Tüm kartlar"><span class="kcs-st"><span class="kcs-at"><small>Tüm kartlar</small><span class="kcs-mini">'+(KC.cs.length?KC.cs:state.cfg.cards||[]).slice(0,6).map(kcarThumb).join('')+'</span></span></span></button>';
     KC.cs.forEach(function(c,i){var im=kcarSrc(c),kb=kcarBase(c,im,i);
       h+='<button type="button" class="kcs kc-own'+(kb&&kcLum(kb)>.3?' kc-lt':'')+'" data-card="'+esc(c.id)+'"'+(kb?' style="--kb:'+esc(kb)+'"':'')+' aria-label="'+esc(c.name)+', dönem borcu '+money2(KC.per[c.id]||0)+' TL"><span class="kcs-st">'+(im?'<img class="kcs-im '+(im.ld?'ld':'pt')+'" src="'+im.src+'" alt="" draggable="false">':'<span class="kcs-gen" style="--kc:'+kcarCol(c,i)+'"><b>'+esc(c.name)+'</b><i></i></span>')+'</span></button>'});
     if(box._h!==h){box._h=h;box.innerHTML=h;var pend=0;
@@ -5332,7 +5294,6 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
     if(kSel&&!cs.some(function(c){return c.id===kSel}))kSel=null;
     KC={per:per,gr:gr,dc:dc,cn:cn,ins:ins,total:total,gT:gT,dT:dT,n:list.length,cs:cs};
     kcarRender();kciPaint();
-    if($('kxTot')){$('kxTot').textContent=money2(total);$('kxM').textContent=FULL[state.sel]+' ekstreleri'}
   }
   function cardUsed(kind,id){
     for(var m=0;m<12;m++)for(var i=0;i<state.cards[m].length;i++){var e=state.cards[m][i];if((kind==='card'?e.card:e.t)===id)return true}
@@ -6410,7 +6371,7 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     document.addEventListener('touchstart',function(e){ok=false;if(e.touches.length!==1)return;var t=e.target,v=state.view;
       if(v==='param'||v==='ortalama'||v==='guncel'||v==='haber'||v==='kampanya')return;
       if(!$('storyOv').hidden||!$('mPick').hidden)return;
-      if(t.closest&&t.closest('.kcar,.kcar-dots,.dk,.dk-dots,#ch1 svg,.tabs,.srow,.bnav,.sov,.mpick,input,select,textarea,.dseg,[contenteditable]'))return;
+      if(t.closest&&t.closest('.kcar,.kcar-dots,.dk,.dk-dots,#ch1 svg,.tabs,.bnav,.sov,.mpick,input,select,textarea,.dseg,[contenteditable]'))return;
       if(hScroll(t))return;
       ok=true;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
     document.addEventListener('touchend',function(e){if(!ok)return;ok=false;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
@@ -9210,17 +9171,6 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
 /* v1.9 · Alt çubuktaki "Kaydedildi" durumu gizlendi (bulut eşitlemesi kendi rozetiyle gösteriliyor); öğe setStatus() için yerinde kalır */
 html body #botBar #status{display:none!important}
 /* v2.1 · Kokpit ipucu kutuları ~%17 küçük */
-html[data-st="a"] body #storyRow{gap:7px!important;padding-top:6px!important;padding-bottom:6px!important}
-html[data-st="a"] body #storyRow .sbub{width:110px!important;flex:0 0 110px!important;padding:8px 9px!important;border-radius:12px!important}
-html[data-st="a"] body #storyRow .sbub::after{top:9px;right:9px;width:6px;height:6px}
-html[data-st="a"] body #storyRow .sring{width:25px!important;height:25px!important;border-radius:8px!important;margin-bottom:5px}
-html[data-st="a"] body #storyRow .sin{border-radius:8px!important}
-html[data-st="a"] body #storyRow .sin svg,html[data-st="a"] body #storyRow .sin img{width:15px!important;height:15px!important}
-html[data-st="a"] body #storyRow .slab2{font-size:.63rem!important}
-html[data-st="a"] body #storyRow .slab3{font-size:.74rem!important}
-html:not([data-st="a"]) body #storyRow .sbub{width:58px}
-html:not([data-st="a"]) body #storyRow .sring{width:53px;height:53px}
-html:not([data-st="a"]) body #storyRow .slab{max-width:58px;font-size:.64rem}
 /* v2.1 · Son girişler: gelir satırı; dar ekranda başlık tek satır, etiket kısalır */
 html body .rc-l b.rc-inc{color:var(--good)}
 html body #rcCard .rc-hd h2{white-space:nowrap;flex:none}
@@ -10072,8 +10022,6 @@ html:not(#_) body #kCar .kcs-gen i{position:absolute;left:18px;top:20px;width:38
 html:not(#_) body #kCar .kcs-all .kcs-st{background:radial-gradient(120% 100% at 85% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(150deg,#3B7BF0,#2563D0 45%,#1C48A6)}
 html:not(#_) body #kCar .kcs-at{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:0 14px}
 html:not(#_) body #kCar .kcs-at small{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.86}
-html:not(#_) body #kCar .kcs-at>b{font:700 1.7rem var(--display);letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
-html:not(#_) body #kCar .kcs-at>b em{font-style:normal;font-size:.62em;opacity:.8}
 html:not(#_) body #kCar .kcs-mini{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;flex-wrap:nowrap}
 html:not(#_) body #kCar .kcm{display:block;width:38px;height:24px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.2);box-shadow:0 3px 8px -2px rgba(0,0,0,.35)}
 html:not(#_) body #kCar .kcm.pt{width:17px;height:27px;border-radius:4px}
@@ -10633,7 +10581,6 @@ html:not(#_) body #v-kartlar #kCar .kcs-im.pt,html:not(#_) body #v-kartlar #kCar
 html:not(#_) body #v-kartlar #kCar .kcs-im.ld{width:var(--kl);height:calc(var(--kl)/1.586)}
 html:not(#_) body #v-kartlar #kCar .kcs-im.pt{height:var(--kl);width:calc(var(--kl)/1.586)}
 html:not(#_) body #v-kartlar #kCar .kcs-at small{font-size:.78rem}
-html:not(#_) body #v-kartlar #kCar .kcs-at>b{font-size:2.3rem}
 html:not(#_) body #v-kartlar #kCar .kcs-mini{margin-top:16px;gap:10px;max-width:310px}
 html:not(#_) body #v-kartlar #kCar .kcm{width:82px;height:52px;border-radius:8px}
 html:not(#_) body #pdVs .sub-h+.fg{margin-top:10px}
@@ -10642,10 +10589,31 @@ html:not(#_) body #v-kartlar #kCar .kcm.pt{width:37px;height:59px;border-radius:
 html:not(#_) body #v-kartlar #kCar .kcs-gen{padding:20px 22px}
 html:not(#_) body #v-kartlar #kCar .kcs-gen b{font-size:1.3rem}
 html:not(#_) body #v-kartlar #kCar .kcs-gen i{left:22px;top:22px;width:46px;height:34px}
-@media (max-width:350px){html{--kl:200px}html:not(#_) body #v-kartlar #kCar .kcs-at>b{font-size:1.9rem}}
+@media (max-width:350px){html{--kl:200px}}
+/* ===== v5.6 · Ana Sayfa ve Kartlar: başlık ile düğmeler tek satırda; mavi kutular Banka'dakiyle aynı yükseklikte başlar ===== */
+html:not(#_) body .kt-h{display:flex;align-items:center;justify-content:space-between;gap:10px;height:45.4px;margin:0 0 0 4px!important}
+html:not(#_) body .kt-h h2{position:relative;top:-1px;margin:0!important;font-size:1.7rem!important;letter-spacing:-.03em!important;white-space:nowrap}
+html:not(#_) body .kt-h .kseg{flex:none;grid-template-columns:repeat(3,auto);gap:2px;margin:0!important;padding:3px!important;border-radius:14px!important}
+html:not(#_) body .kt-h .kseg>button{min-height:38px;padding:0 9px!important;font-size:.8rem!important;border-radius:11px!important;white-space:nowrap}
+html[data-dev="mobil"]:not(#_) body .kt-h+.kx-strip{margin-top:-16px!important}
+html:not(#_) body #v-kartlar>#kmIn{margin:16px 0 0}
+html[data-dev="mobil"]:not(#_) body .kt-h~.ledcard{margin-top:-8px!important}
+html[data-dev="masa"]:not(#_) body #v-ozet>.kt-h{height:37.4px;padding-left:4px;box-sizing:border-box}
+html[data-dev="masa"]:not(#_) body #v-ozet>.kt-h>*{position:relative;top:3px}
+.oz-ip{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 13px 0 5px;border:0;border-radius:99px;background:var(--surface);box-shadow:0 0 0 1px var(--pz-hair),var(--pz-sh);color:var(--fg);font:600 .84rem var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oz-ip:active{transform:scale(.97)}
+.oz-o{display:flex}
+.oz-o>span{display:grid;width:32px;height:32px;padding:2px;border-radius:50%;background:linear-gradient(135deg,var(--pz-blue),#8DB4FF)}
+.oz-o>span+span{margin-left:-10px}
+.oz-o>.seen{background:var(--line)}
+.oz-o i{display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--pz-blue);overflow:hidden}
+.oz-o .seen i{color:var(--muted)}
+.oz-o :is(svg,img){display:block;width:15px;height:15px;object-fit:contain}
+.oz-uy>*{margin:14px 0 0!important}
+@media (max-width:374px){html:not(#_) body .kt-h h2{font-size:1.35rem!important}html:not(#_) body .kt-h .kseg>button{padding:0 6px!important;font-size:.74rem!important}}
+html[data-dev="masa"]:not(#_) body .kt-h .kseg>button{padding:0 22px!important;font-size:.92rem!important}
 /* ===== v4.6 · İşlemler ve İndirimler doğrudan kendi içeriğiyle başlar ===== */
 html:not(#_) body #v-kartlar:is([data-kseg="islem"],[data-kseg="indirim"]) .kx-strip{display:none!important}
-html:not(#_) body #v-kartlar[data-kseg="indirim"] .kx-head :is(.kx-t,#kxM){display:none!important}
 /* ===== v4.6 · Cüzdan özeti + Enflasyon karnesi ===== */
 html:not(#_) body :is(#czCard,#knCard){padding:16px!important}
 :is(#czCard,#knCard) .gv-ht{flex:1;min-width:0}
@@ -10727,18 +10695,17 @@ html[data-dev="masa"]:not(#_) body #groups>*{margin:0;min-width:0}
 html[data-dev="masa"]:not(#_) body #groups>.sec-title{grid-column:1/-1;margin-top:10px}
 html[data-dev="masa"]:not(#_) body #mCar>.mcs *{pointer-events:auto!important}
 /* Kartlar: solda kartlar, sağda seçili kartın ekstresi */
-html[data-dev="masa"]:not(#_) body #v-kartlar[data-kseg="ekstre"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:0 20px;align-items:start}
+html[data-dev="masa"]:not(#_) body #v-kartlar[data-kseg="ekstre"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 20px;align-items:start}
 html[data-dev="masa"]:not(#_) body #v-kartlar[data-kseg="ekstre"]>*{grid-column:1/-1}
 html[data-dev="masa"]:not(#_) body #v-kartlar[data-kseg="ekstre"] .kx-strip{display:contents!important}
-html[data-dev="masa"]:not(#_) body #v-kartlar #kCar{grid-column:1;grid-row:3/span 3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;padding:18px 6px 24px;overflow:visible!important;--kl:172px}
+html[data-dev="masa"]:not(#_) body #v-kartlar #kCar{grid-column:1;grid-row:2/span 3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;padding:8px 0 24px;overflow:visible!important;--kl:172px}
 html[data-dev="masa"]:not(#_) body #v-kartlar #kCar>.kcs{width:auto;height:204px;flex:none}
 html[data-dev="masa"]:not(#_) body #v-kartlar #kCar>.kcs.on{outline:3px solid var(--pz-blue);outline-offset:3px}
-html[data-dev="masa"]:not(#_) body #v-kartlar #kCar .kcs-at>b{font-size:1.75rem}
 html[data-dev="masa"]:not(#_) body #v-kartlar #kCar .kcs-mini{margin-top:12px;gap:8px;max-width:215px}
 html[data-dev="masa"]:not(#_) body #v-kartlar #kCar .kcm{width:62px;height:40px}
 html[data-dev="masa"]:not(#_) body #v-kartlar #kCar .kcm.pt{width:29px;height:46px}
-html[data-dev="masa"]:not(#_) body #v-kartlar[data-kseg="ekstre"] #kCi{grid-column:2;grid-row:3;margin:18px 0 0}
-html[data-dev="masa"]:not(#_) body #v-kartlar[data-kseg="ekstre"] #kSelBox{grid-column:2;grid-row:4;margin:16px 0 0}
+html[data-dev="masa"]:not(#_) body #v-kartlar[data-kseg="ekstre"] #kCi{grid-column:2;grid-row:2;margin:8px 0 0}
+html[data-dev="masa"]:not(#_) body #v-kartlar[data-kseg="ekstre"] #kSelBox{grid-column:2;grid-row:3;margin:16px 0 0}
 /* Banka: solda bakiye, sağda hesaplar */
 html[data-dev="masa"]:not(#_) body #hsWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 20px;align-items:start}
 html[data-dev="masa"]:not(#_) body #hsWrap>.hs-head{grid-column:1/-1}
@@ -10970,7 +10937,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     measurementId: "G-Y5BFFJP9D7"
   };
 
-  const APP_VERSION = "5.5";   // Her değişiklikte artır: 1.5, 1.6...
+  const APP_VERSION = "5.6";   // Her değişiklikte artır: 1.5, 1.6...
   const IS_LOCAL_TEST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 
   const app = initializeApp(firebaseConfig);
