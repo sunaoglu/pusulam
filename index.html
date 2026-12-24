@@ -2249,7 +2249,6 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
       <div class="hb-card" id="hbCard" hidden=""></div>
       <div class="card rccard" id="rcCard" hidden=""></div>
       <div class="card an-card" id="anCard"></div>
-      <div class="card pz-hm" id="pzHm"></div>
       <div class="card avcard" id="avgCard" hidden></div>
       <div class="card mtcard" id="mtCard"></div>
       <p class="note" id="emptyNote" hidden="">Henüz tutar girilmemiş. Gelir/Gider sekmesinden ilk tutarı yazın.</p>
@@ -2268,6 +2267,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
       <div class="card tkcard tk-gel" id="tkGel" hidden=""></div>
       <div class="card tkcard tk-hat" id="tkHat" hidden=""></div>
       <div class="todaypay" id="todayPay" role="status" hidden=""></div>
+      <div class="card pz-hm" id="pzHm"></div>
       <div class="card dcard">
         <h2 id="ch1Title" class="kz-head" data-kz="dcard">Ay içi günlük nakit</h2>
         <div class="dkpi" id="dKpi"></div>
@@ -4053,7 +4053,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
       '<div class="yr-ks">'+k('Gelir',ti,'pos')+k('Gider',te,'neg')+k('Net',net,net<0?'neg':'pos')+k('Yıl sonu',endY,endY<0?'neg':'')+'</div>';
   }
 
-  /* v2.2 · Kokpit: hızlı erişim kutuları + harcama ısı haritası (yalnızca mevcut girişlerden okunur, veri yazmaz) */
+  /* v2.2 · harcama ısı haritası, v6.6'dan beri Takvim'de (yalnızca mevcut girişlerden okunur, veri yazmaz) */
   var PZ_I={kisayol:'<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',gider:'<path d="M7 17 17 7M8.5 7H17v8.5"/>',gelir:'<path d="M17 7 7 17M15.5 17H7V8.5"/>',kart:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',takvim:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',kartlar:'<path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A2.5 2.5 0 0 1 3 17.5v-11A2.5 2.5 0 0 1 5.5 4H17"/><path d="M16.2 13.8h.01" stroke-width="2.8"/>',kontrol:'<path d="M3 9.5 12 4l9 5.5M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7M3 20.5h18"/>',maas:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',doviz:'<path d="M7 8h12l-3.5-3.5M17 16H5l3.5 3.5"/>',hm:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.6"/>',up:'<path d="M7 17 17 7M8.5 7H17v8.5"/>',dn:'<path d="M17 7 7 17M15.5 17H7V8.5"/>',hero:'<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h12.5A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M15.5 12h.01" stroke-width="2.8"/><path d="M3.5 9h16.5"/>'};
   function pzSvg(k,s,w){return '<svg viewBox="0 0 24 24" width="'+(s||22)+'" height="'+(s||22)+'" fill="none" stroke="currentColor" stroke-width="'+(w||1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+PZ_I[k]+'</svg>'}
   var pzHmN=30,pzHmSel='',PZ_DW=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],PZ_DF=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
@@ -6078,6 +6078,7 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
       var h=b._h||b.parentNode.nextElementSibling;if(!h)return;var o=!h.classList.contains('hi-open');if(b._h){var dd=b.closest('details');if(dd&&o&&!dd.open)dd.open=true}while(h&&h.classList.contains('hi-c')){h.classList.toggle('hi-open',o);h=h.nextElementSibling}b.classList.toggle('on',o);b.setAttribute('aria-expanded',o?'true':'false')},true);
     scan();window.__iiNow=function(){scan();try{mergeIi()}catch(x){}};
   })();
+  var rcAc=false;
   function rcPaint(){var box=$('rcCard');if(!box)return;var Y=budgetYear(),rows=[],seq=0,td=todayISO(),grp={};
     function isoD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
     function addD(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return isoD(d)}
@@ -6099,13 +6100,18 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     if(!rows.length){box.hidden=true;box.innerHTML='';box._R=[];return}
     rows.forEach(function(r){if(r.ti){r.a=r2(r.sum);r.n+=' · '+(r.cnt<r.ti?'kalan '+r.cnt:r.ti)+' taksit'}else if(r.cnt>1&&r.ig){r.a=r2(r.sum);r.n+=' · '+r.cnt+' taksit'}});
     rows.sort(function(x,y){return (y.t-x.t)||(x.t?0:(y.k>x.k?1:y.k<x.k?-1:0))||(y.q-x.q)});
-    var day=rows[0].c;
-    rows=rows.filter(function(r){return r.c===day}).slice(0,10);
-    box._R=rows;var dp=isoParts(day),lab=day===td?'Bugün':day===addD(td,-1)?'Dün':day===addD(td,-2)?'2 gün önce':day===addD(td,1)?'Yarın':dp?dp.d+' '+MONTHS[dp.m]+(dp.y!==+td.slice(0,4)?' '+dp.y:''):'Son';
-    box.hidden=false;var tot=rows.reduce(function(a,r){return a+(r.inc?0:r.a)},0),inc=rows.reduce(function(a,r){return a+(r.inc?r.a:0)},0);
+    /* damgasız eski kayıtta giriş günü yerine kendi tarihi vardır; ileri tarihli taksitler "son giriş" sayılmaz */
+    var G=[],by={};rows.forEach(function(r){if(!r.t&&r.k>td)return;(by[r.c]||(G.push(by[r.c]={k:r.c,L:[]}),by[r.c])).L.push(r)});
+    /* v6.6 · son 3 gün (bugün, dün, önceki gün); üç gündür giriş yoksa son giriş günü. Satır sınırı yok: 8 ve üstünde ilk 6 satır, gerisi düğmeyle */
+    var U=G.filter(function(g){return g.k>=addD(td,-2)});G=U.length?U:G.slice(0,1);
+    function gun(k){var p=isoParts(k);return k===td?'Bugün':k===addD(td,-1)?'Dün':k===addD(td,-2)?'2 gün önce':p?p.d+' '+MONTHS[p.m]+(p.y!==+td.slice(0,4)?' '+p.y:''):'Son'}
+    function top(L){var e=r2(L.reduce(function(a,r){return a+(r.inc?0:r.a)},0)),g=r2(L.reduce(function(a,r){return a+(r.inc?r.a:0)},0));return e||!g?money(e):'+'+money(g)}
+    rows=[].concat.apply([],G.map(function(g){return g.L}));if(!rows.length){box.hidden=true;box.innerHTML='';box._R=[];return}
+    box._R=rows;box.hidden=false;var tek=G.length<2,kac=rcAc||rows.length<8?rows.length:6,no=0;
     function av(r){if(r.card){var src=CARD_IMG[r.cd],ki=src?null:kImgO(r.cn);if(src||ki)return '<span class="rc-av rc-avc" style="--bgi:url(\''+(src||ki.src)+'\')"><img src="'+(src||ki.src)+'" alt=""'+((src?!CARD_LAND[r.cd]:ki.v)?' class="v"':'')+'></span>';return '<span class="rc-av" style="--ic:#3B5BDB"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>'}
       var o=GICO[r.g]||GICO._;return '<span class="rc-av" style="--ic:'+o[0]+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+itemArt(r.n,r.g)+'</svg></span>'}
-    box.innerHTML='<div class="rc-hd"><h2><svg class="rc-fl" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="rcFg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E8590C"/><stop offset=".6" stop-color="#FF922B"/><stop offset="1" stop-color="#FFD43B"/></linearGradient></defs><path fill="url(#rcFg)" d="M12.6 2.2c.3 2.6-.7 4.2-2 5.8C9 9.800 7 11.700 7 15a5 5 0 0 0 10 0c0-2-.9-3.400-1.800-4.600-.2 1-.7 1.700-1.400 2.100.3-3.300-.2-7.600-1.200-10.300z"/><path fill="#FFE8A3" opacity=".85" d="M12 21a2.600 2.600 0 0 1-2.600-2.600c0-1.500 1-2.200 1.700-3.200.4.900 1.100 1.200 1.500 1.700.5.600.6 1.200.6 1.500A2.600 2.600 0 0 1 12 21z"/></svg>Son girişler</h2><span class="rc-pill">'+lab+' · <b class="num">'+(tot||!inc?money(tot):'+'+money(inc))+'</b></span></div><ul class="rc-l">'+rows.map(function(r,i){return '<li data-rc="'+i+'" tabindex="0" role="button" aria-label="'+esc(r.n)+', '+money(r.a)+', detaya git">'+av(r)+'<span class="rc-n">'+esc(r.n)+(r.fx&&!(r.cnt>1)?r.fx:'')+'</span><b class="num'+(r.inc?' rc-inc':'')+'">'+(r.inc?'+':'')+money(r.a)+'</b><svg class="rc-ch" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></li>'}).join('')+'</ul>'}
+    box.innerHTML='<div class="rc-hd"><h2><svg class="rc-fl" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="rcFg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E8590C"/><stop offset=".6" stop-color="#FF922B"/><stop offset="1" stop-color="#FFD43B"/></linearGradient></defs><path fill="url(#rcFg)" d="M12.6 2.2c.3 2.6-.7 4.2-2 5.8C9 9.800 7 11.700 7 15a5 5 0 0 0 10 0c0-2-.9-3.400-1.800-4.600-.2 1-.7 1.700-1.400 2.100.3-3.300-.2-7.600-1.200-10.300z"/><path fill="#FFE8A3" opacity=".85" d="M12 21a2.600 2.600 0 0 1-2.600-2.600c0-1.500 1-2.200 1.700-3.200.4.900 1.100 1.200 1.500 1.700.5.600.6 1.200.6 1.500A2.600 2.600 0 0 1 12 21z"/></svg>Son girişler</h2><span class="rc-pill">'+(tek?gun(G[0].k):'Son 3 gün')+' · <b class="num">'+top(rows)+'</b></span></div>'+G.map(function(g){var L=g.L.slice(0,Math.max(0,kac-no));if(!L.length)return '';
+      return (tek?'':'<div class="rc-g"><b>'+gun(g.k)+'</b><small>'+g.L.length+' giriş</small><span class="num">'+top(g.L)+'</span></div>')+'<ul class="rc-l">'+L.map(function(r){var i=no++;return '<li data-rc="'+i+'" tabindex="0" role="button" aria-label="'+esc(r.n)+', '+money(r.a)+', detaya git">'+av(r)+'<span class="rc-n">'+esc(r.n)+(r.fx&&!(r.cnt>1)?r.fx:'')+'</span><b class="num'+(r.inc?' rc-inc':'')+'">'+(r.inc?'+':'')+money(r.a)+'</b><svg class="rc-ch" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></li>'}).join('')+'</ul>'}).join('')+(rows.length>=8?'<button type="button" class="rc-hp" aria-expanded="'+rcAc+'">'+(rcAc?'Daha az göster':'Tümünü göster ('+rows.length+')')+'</button>':'')}
   /* v6.5 · bir kayda gidince kaydın kutusu baştan sona yumuşakça iki kez aydınlanıp söner */
   function vurGo(n){n.scrollIntoView({block:'center'});n.classList.remove('vur');void n.offsetWidth;n.classList.add('vur');setTimeout(function(){n.classList.remove('vur')},2900)}
   function ayGo(key,id){var tr=ITEMS[key]&&ITEMS[key].G.kind==='inc'?'inc':'exp';if(MK!=='all'&&MK!==tr)mkSet(tr);setView('aylik');setTimeout(function(){var it=document.querySelector('.item[data-key="'+key+'"]');if(!it)return;var d=it.closest('details');if(d)d.open=true;var hd=it.querySelector('.ihead');if(hd&&hd.getAttribute('aria-expanded')!=='true')hd.click();vurGo(it.querySelector('.ent[data-id="'+id+'"]')||it)},150)}
@@ -6118,7 +6124,7 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     else{state.sel=r.m;kDwOpen[r.cd||'_']=1}
     kDwX=r.id;setView('kartlar');document.querySelector('#v-kartlar .kseg [data-kseg="'+(o?'ekstre':'islem')+'"]').click();$(o?'kOverBox':'kRecentBox').open=true;
     var n=[].filter.call($(o?'kOver':'kList').querySelectorAll('.kdw-x'),function(x){return x.getAttribute('data-id')===r.id})[0];if(n)vurGo(n)}
-  document.addEventListener('click',function(e){var li=e.target.closest&&e.target.closest('#rcCard [data-rc]');if(!li)return;var b=$('rcCard');rcGo((b._R||[])[+li.getAttribute('data-rc')])});
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#rcCard .rc-hp')){rcAc=!rcAc;rcPaint();return}var li=e.target.closest&&e.target.closest('#rcCard [data-rc]');if(!li)return;var b=$('rcCard');rcGo((b._R||[])[+li.getAttribute('data-rc')])});
   document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#rcCard li[data-rc]')){e.preventDefault();var b=$('rcCard');rcGo((b._R||[])[+e.target.getAttribute('data-rc')])}})
   function paintAll(){try{dzApply()}catch(x){}
     applyMonthTheme(state.sel);try{auCashToDebit()}catch(x){}
@@ -6594,8 +6600,8 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
   /* v4.9 · Sütunlu yerleşim: her kart kendi sütununda, bir öncekinin hemen altında durur; listede olmayan öğe tam genişliktir.
      dengeli:1 ise ilk kartlar yerinde kalır, ötekiler sütun boyları eşitlenecek biçimde dağıtılır. Kalan küçük fark kartlara bölünür,
      böylece sütunların altı aynı hizada biter. Kullanıcı bir kartı açıp kapatırken kartlar sütun değiştirmez. */
-  var MZ={ozet:{b:1,c:[[['ledcard','knCard','mtCard','avgCard'],['gvCard','hbCard','rcCard','anCard','pzHm','gdCard','yrCard','qxYr']],[['ledcard','knCard','mtCard'],['anCard','avgCard','qxYr'],['gvCard','hbCard','rcCard','pzHm','gdCard','yrCard']]],pin:['ledcard','gvCard']},
-    maas:{c:[[['sHero','sal-card'],['tax-card']]]},ortalama:{c:[[['incAvg'],['av-sec']]]},takvim:{c:[[['tkMCard','tkWeek','tkCard','tkGel','tkHat'],['dcard','todayPay','paycard']]]},guncel:{c:[[['gvEnf','gvFaiz'],['gvKalem']]]},
+  var MZ={ozet:{b:1,c:[[['ledcard','knCard','mtCard','avgCard'],['gvCard','hbCard','rcCard','anCard','gdCard','yrCard','qxYr']],[['ledcard','knCard','mtCard'],['anCard','avgCard','qxYr'],['gvCard','hbCard','rcCard','gdCard','yrCard']]],pin:['ledcard','gvCard']},
+    maas:{c:[[['sHero','sal-card'],['tax-card']]]},ortalama:{c:[[['incAvg'],['av-sec']]]},takvim:{c:[[['tkMCard','tkWeek','tkCard','tkGel','tkHat'],['todayPay','pzHm','dcard','paycard']]]},guncel:{c:[[['gvEnf','gvFaiz'],['gvKalem']]]},
     aylik:{el:'groups',g:12,alt:1}};
   var mzT=0;['pointerdown','keydown'].forEach(function(t){document.addEventListener(t,function(){mzT=Date.now()},true)});
   function dMzIs(e,k){return e.id===k||e.classList.contains(k)}
@@ -9562,7 +9568,7 @@ html:not(#_) body .pz-h{margin:0 6px 14px;font-family:var(--display)!important;f
 :root[data-theme="dark"] .pz-qt i{background:color-mix(in srgb,var(--t) 20%,#16181E);color:color-mix(in srgb,var(--t) 70%,#fff)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pz-qt i{background:color-mix(in srgb,var(--t) 20%,#16181E);color:color-mix(in srgb,var(--t) 70%,#fff)}}
 @media (min-width:540px){.pz-qt{flex:none}}
-/* ---- Kokpit: ısı haritası ---- */
+/* ---- Takvim: ısı haritası ---- */
 html:not(#_) body #pzHm{padding:18px 16px 16px!important}
 .pz-hh{display:flex;align-items:center;gap:12px}
 .pz-hi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:#DCEEFB;color:#2878C8;flex:none}
@@ -10058,6 +10064,11 @@ html:not(#_):not(#_):not(#_) body .kr-list .on .kdw-ar{transform:rotate(180deg);
 html:not(#_):not(#_):not(#_) body .kr-list .kdw-x{display:block;margin:0 calc(var(--krb,0px)*-1);padding:0;list-style:none;border:solid var(--line);border-width:1px 0}
 html:not(#_):not(#_):not(#_) body .kr-list .kdw-x:first-child{border-top:0}
 html:not(#_):not(#_):not(#_) body .kr-list .kdw-x:last-child{border-bottom:0}
+html:not(#_):not(#_):not(#_) body #rcCard .rc-g{display:flex;align-items:baseline;gap:8px;margin:12px 6px 2px;font-size:.8rem;color:var(--muted)}
+html:not(#_):not(#_):not(#_) body #rcCard .rc-g b{font-weight:700;color:var(--fg)}
+html:not(#_):not(#_):not(#_) body #rcCard .rc-g small{font-size:.76rem}
+html:not(#_):not(#_):not(#_) body #rcCard .rc-g span{margin-left:auto;font-weight:600}
+html:not(#_):not(#_):not(#_) body #rcCard .rc-hp{display:block;width:100%;min-height:44px;margin:6px 0 -6px;border:0;border-radius:12px;background:transparent;color:var(--accent);font:600 .86rem/1.2 var(--body);cursor:pointer}
 .vur{position:relative}
 .vur::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:var(--accent);opacity:0;pointer-events:none;animation:vur 2.4s ease-in-out .35s both}
 @keyframes vur{0%,50%,100%{opacity:0}24%{opacity:.17}74%{opacity:.11}}
@@ -11297,7 +11308,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     measurementId: "G-Y5BFFJP9D7"
   };
 
-  const APP_VERSION = "6.5";   // Her değişiklikte artır: 1.5, 1.6...
+  const APP_VERSION = "6.6";   // Her değişiklikte artır: 1.5, 1.6...
   const IS_LOCAL_TEST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 
   const app = initializeApp(firebaseConfig);
