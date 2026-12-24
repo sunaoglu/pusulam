@@ -1575,7 +1575,6 @@ header.top{padding-top:0!important}
 .srch-a{font-weight:700;white-space:nowrap;font-size:.92rem}.srch-a.inc{color:var(--good,#2F9E7A)}
 .srch-k{grid-column:2/-1;font-size:.68rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--accent)}
 .srch-i mark{background:color-mix(in srgb,#F2C94C 55%,transparent);color:inherit;border-radius:3px;padding:0 1px}
-.srch-hit{outline:2px solid #F2C94C;outline-offset:2px;border-radius:10px;transition:outline-color .3s}
 .srch-empty{padding:30px 10px;text-align:center;color:var(--muted);font-size:.9rem}
 
 /* Kokpit ayın nabzı */
@@ -3694,7 +3693,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
   $('srchL').addEventListener('click',function(e){var li=e.target.closest('.srch-i');if(!li)return;var o=($('srchL')._R||[])[+li.getAttribute('data-si')];if(!o)return;srClose();
     if(o.m>=0)state.sel=o.m;
     if(o.k==='card')rcGo({card:1,cd:o.cd,id:o.id,m:o.m});
-    else{setView('aylik');setTimeout(function(){var it=document.querySelector('.item[data-key="'+o.key+'"]');if(it){var d=it.closest('details');if(d)d.open=true;var hd=it.querySelector('.ihead');if(hd&&hd.getAttribute('aria-expanded')!=='true')hd.click();var en=it.querySelector('.ent[data-id="'+o.id+'"]')||it;en.scrollIntoView({block:'center'});en.classList.add('srch-hit');setTimeout(function(){en.classList.remove('srch-hit')},2500)}},150)}
+    else ayGo(o.key,o.id);
   });
   /* Kokpit: ayın nabzı (başka kartlarda olmayan, karar destek bilgileri) */
   /* Kokpit · gelir ortalamaları: plan (12 ay), gerçekleşen (bugüne kadar), seçili ayın ortalamaya göre farkı, kalem bazında ortalama */
@@ -6084,12 +6083,13 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     function addD(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return isoD(d)}
     /* v2.1 · Sıralama girişin uygulamada oluşturulma zamanına (at) göre; damgasız eski girişler kendi tarihine göre, damgalıların arkasından.
        Aynı anda oluşan taksit / otomatik ödeme serileri tek satır gösterilir. */
+    function ilk(o,r){if(r.k&&(!o.k||r.k<o.k)){o.k=r.k;if(r.m>=0||o.m<0){o.m=r.m;o.id=r.id}}}
     function put(r,e){r.t=+e.at>1?+e.at:0;r.c=r.t?isoD(new Date(r.t)):r.k;r.q=seq++;
       if(r.card&&e.g){var pk='p|'+e.g+'|'+e.t+'|'+kStripInst(e.n),o1=grp[pk];
-        if(o1){o1.cnt++;o1.sum+=r.a;if(r.k&&(!o1.k||r.k<o1.k)){o1.k=r.k;o1.m=r.m;o1.id=r.id}return}
+        if(o1){o1.cnt++;o1.sum+=r.a;ilk(o1,r);return}
         if(r.t){r.cnt=1;r.sum=r.a;r.ti=(instOf(e)||{}).n||0;grp[pk]=r}rows.push(r);return}
       var gk=r.t?(e.g||e.au||(+e.tn>1?'tn:'+r.n:'')):'';
-      if(gk){gk=Math.floor(r.t)+'|'+gk;var o=grp[gk];if(o){o.cnt++;if(e.g)o.sum+=r.a;if(r.k&&(!o.k||r.k<o.k)){o.k=r.k;o.m=r.m;o.id=r.id}return}r.cnt=1;r.sum=r.a;r.ig=!!e.g;grp[gk]=r}
+      if(gk){gk=Math.floor(r.t)+'|'+gk;var o=grp[gk];if(o){o.cnt++;if(e.g)o.sum+=r.a;ilk(o,r);return}r.cnt=1;r.sum=r.a;r.ig=!!e.g;grp[gk]=r}
       rows.push(r)}
     function cardRow(e,m){var a=+e.a||0,ty=typeById(e.t),cd=cardById(e.card),dd=(e.d&&/^\d{4}-\d{2}-\d{2}/.test(e.d))?e.d.slice(0,10):'';if(!a||(ty&&ty.kind==='disc'))return;put({k:dd,a:a,n:kStripInst(e.n).trim()||(cd?cd.name:'Kart harcaması'),m:m,id:e.i,card:1,cd:e.card,cn:cd?cd.name:'',fx:fxsCardYat(e)?fxsRc(e):''},e)}
     for(var m=0;m<12;m++){try{stampAt(m)}catch(x){}
@@ -6106,12 +6106,18 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     function av(r){if(r.card){var src=CARD_IMG[r.cd],ki=src?null:kImgO(r.cn);if(src||ki)return '<span class="rc-av rc-avc" style="--bgi:url(\''+(src||ki.src)+'\')"><img src="'+(src||ki.src)+'" alt=""'+((src?!CARD_LAND[r.cd]:ki.v)?' class="v"':'')+'></span>';return '<span class="rc-av" style="--ic:#3B5BDB"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>'}
       var o=GICO[r.g]||GICO._;return '<span class="rc-av" style="--ic:'+o[0]+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+itemArt(r.n,r.g)+'</svg></span>'}
     box.innerHTML='<div class="rc-hd"><h2><svg class="rc-fl" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><linearGradient id="rcFg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E8590C"/><stop offset=".6" stop-color="#FF922B"/><stop offset="1" stop-color="#FFD43B"/></linearGradient></defs><path fill="url(#rcFg)" d="M12.6 2.2c.3 2.6-.7 4.2-2 5.8C9 9.800 7 11.700 7 15a5 5 0 0 0 10 0c0-2-.9-3.400-1.800-4.600-.2 1-.7 1.700-1.400 2.100.3-3.300-.2-7.600-1.200-10.300z"/><path fill="#FFE8A3" opacity=".85" d="M12 21a2.600 2.600 0 0 1-2.600-2.600c0-1.500 1-2.200 1.700-3.200.4.900 1.100 1.200 1.500 1.700.5.600.6 1.200.6 1.500A2.600 2.600 0 0 1 12 21z"/></svg>Son girişler</h2><span class="rc-pill">'+lab+' · <b class="num">'+(tot||!inc?money(tot):'+'+money(inc))+'</b></span></div><ul class="rc-l">'+rows.map(function(r,i){return '<li data-rc="'+i+'" tabindex="0" role="button" aria-label="'+esc(r.n)+', '+money(r.a)+', detaya git">'+av(r)+'<span class="rc-n">'+esc(r.n)+(r.fx&&!(r.cnt>1)?r.fx:'')+'</span><b class="num'+(r.inc?' rc-inc':'')+'">'+(r.inc?'+':'')+money(r.a)+'</b><svg class="rc-ch" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></li>'}).join('')+'</ul>'}
-  function rcGo(r){if(!r)return;if(r.m<0){setView('kartlar');setTimeout(function(){var ob=$('kOverBox');if(ob&&!ob.hidden){ob.open=true;try{ob.scrollIntoView({block:'center'})}catch(x){}}},150);return}state.sel=r.m;
-    if(r.card){if(r.cd)kDwOpen[r.cd]=1;kDwX=r.id;kTf=null;setView('kartlar');setTimeout(function(){var sb=document.querySelector('#v-kartlar .kseg [data-kseg="islem"]');if(sb)sb.click();var rb=$('kRecentBox');if(rb)rb.open=true;try{paintCardList()}catch(x){}
-      setTimeout(function(){var row=document.querySelector('#kList .kdw-x[data-id="'+r.id+'"]');
-        if(row&&row.offsetParent!==null){var d=row.closest('details');if(d)d.open=true;row.scrollIntoView({block:'center'});row.classList.add('srch-hit');setTimeout(function(){row.classList.remove('srch-hit')},2500)}
-        else if(r.cd){kSel=r.cd;kFl='';paintCardSummary();paintSel();try{$('kSelBox').scrollIntoView({block:'center'})}catch(x){}}},120)},150)}
-    else{setView('aylik');setTimeout(function(){var it=document.querySelector('.item[data-key="'+r.key+'"]');if(it){var d=it.closest('details');if(d)d.open=true;var hd=it.querySelector('.ihead');if(hd&&hd.getAttribute('aria-expanded')!=='true')hd.click();var en=it.querySelector('.ent[data-id="'+r.id+'"]')||it;en.scrollIntoView({block:'center'});en.classList.add('srch-hit');setTimeout(function(){en.classList.remove('srch-hit')},2500)}},150)}}
+  /* v6.5 · bir kayda gidince kaydın kutusu baştan sona yumuşakça iki kez aydınlanıp söner */
+  function vurGo(n){n.scrollIntoView({block:'center'});n.classList.remove('vur');void n.offsetWidth;n.classList.add('vur');setTimeout(function(){n.classList.remove('vur')},2900)}
+  function ayGo(key,id){var tr=ITEMS[key]&&ITEMS[key].G.kind==='inc'?'inc':'exp';if(MK!=='all'&&MK!==tr)mkSet(tr);setView('aylik');setTimeout(function(){var it=document.querySelector('.item[data-key="'+key+'"]');if(!it)return;var d=it.closest('details');if(d)d.open=true;var hd=it.querySelector('.ihead');if(hd&&hd.getAttribute('aria-expanded')!=='true')hd.click();vurGo(it.querySelector('.ent[data-id="'+id+'"]')||it)},150)}
+  /* kart işlemi: İşlemler listesinde, sonraki yılın girişi Aralık'taki "yılına düşen girişler" kutusunda açılır. Bölüm hemen değişir ki
+     kart şeridi kayıp seçimi sıfırlamasın */
+  function rcGo(r){if(!r)return;if(!r.card){state.sel=r.m;ayGo(r.key,r.id);return}
+    var o=r.m<0,y=budgetYear();if(o){var e=state.over.filter(function(x){return x.i===r.id})[0],q=e&&/^(\d{4})-(\d{2})/.exec(e.ym||e.d||'');
+      if(!q||+q[1]<y){toast(q?'Bu harcama '+ymLabel({y:+q[1],m:+q[2]-1})+' gideri; '+y+' listelerinde yer almaz.':'Bu harcamanın ekstre ayı belli değil.');return}
+      if(+q[1]>y)state.sel=11;kSel=null}
+    else{state.sel=r.m;kDwOpen[r.cd||'_']=1}
+    kDwX=r.id;setView('kartlar');document.querySelector('#v-kartlar .kseg [data-kseg="'+(o?'ekstre':'islem')+'"]').click();$(o?'kOverBox':'kRecentBox').open=true;
+    var n=[].filter.call($(o?'kOver':'kList').querySelectorAll('.kdw-x'),function(x){return x.getAttribute('data-id')===r.id})[0];if(n)vurGo(n)}
   document.addEventListener('click',function(e){var li=e.target.closest&&e.target.closest('#rcCard [data-rc]');if(!li)return;var b=$('rcCard');rcGo((b._R||[])[+li.getAttribute('data-rc')])});
   document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#rcCard li[data-rc]')){e.preventDefault();var b=$('rcCard');rcGo((b._R||[])[+e.target.getAttribute('data-rc')])}})
   function paintAll(){try{dzApply()}catch(x){}
@@ -6148,8 +6154,10 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
   function rstPlay(id){setTimeout(function(){var el=$(id);if(!el)return;var c=el.classList.contains('card')?el:(el.closest('.card')||el);if(c._rst)return;c._rst=1;
     var o=document.createElement('div');o.className='rst-ov';o.setAttribute('aria-hidden','true');o.innerHTML='<span class="rst-i">'+RST_IC+'</span>';c.appendChild(o);c.classList.add('rst-on');
     setTimeout(function(){c.classList.remove('rst-on');if(o.parentNode)o.parentNode.removeChild(o);c._rst=0},1100)},180)}
+  /* v6.5 · sekme değişince listeyi daraltan süzgeçler kalkar: açık kalan süzgeç başka yerden gelinen kaydı gizlemesin */
+  function suzSil(){kMkF='';kTf=null;kFl='';kDwKap={};DR.card='';var q=$('mSearch');if(q&&q.value){q.value='';mSearchApply()}}
   function setView(name){
-    var prevV=state.view;
+    var prevV=state.view;if(prevV!==name)suzSil();
     if(name==='ipucu'){name='ozet';setTimeout(function(){storyOpen(0)},60)}
     if(VIEWS.indexOf(name)<0)name='ozet';
     document.documentElement.setAttribute('data-view',name);
@@ -6737,7 +6745,7 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     var t=e.target;if(!t.classList||!t.classList.contains('a-pm'))return;
     var w=t.closest('form').querySelector('.a-dkw'),on=t.value==='d'||t.value==='h';if(w){w.setAttribute('data-pm',t.value);w.hidden=!on;w.style.display=on?'flex':'none';var lb=w.querySelector('.a-dkl');if(lb)lb.textContent=t.value==='h'?'Gönderen banka hesabı':'Debit kart';var sk=w.querySelector('.a-dk'),fk=t.closest('form').getAttribute('data-key');if(sk&&on&&sk.getAttribute('data-mode')!==t.value){sk.innerHTML=t.value==='h'?acOpts('',fk):dkOpts('');sk.setAttribute('data-mode',t.value);var dg=w.querySelector('.dkg');if(dg)dg.innerHTML=dkTiles('',fk)}}var pn=t.closest('form').querySelector('.a-pmn');if(pn){pn.textContent=pmNote(t.value);pn.hidden=!pn.textContent}
   });
-  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.mkt');if(t){var mf=t.closest('form'),ms=mf&&mf.querySelector('.k-mks');if(!ms)return;ms.value=t.getAttribute('data-v');kMkF=t.getAttribute('data-v')||'';try{paintCardList()}catch(x){};mf.querySelectorAll('.mkt').forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});ms.dispatchEvent(new Event('change',{bubbles:true}));return}var t=e.target.closest&&e.target.closest('.sjt');if(t){var sf=t.closest('form'),ss=sf&&sf.querySelector('.k-sjs');if(!ss)return;ss.value=t.getAttribute('data-v');sf.querySelectorAll('.sjt').forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});ss.dispatchEvent(new Event('change',{bubbles:true}));return}var t=e.target.closest&&e.target.closest('.kct');if(t){var kf=t.closest('form'),ks=kf&&kf.querySelector('.k-card');if(!ks)return;ks.value=t.getAttribute('data-v');kf.querySelectorAll('.kct').forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});ks.dispatchEvent(new Event('change',{bubbles:true}));return}var t=e.target.closest&&e.target.closest('.dkt');if(!t)return;var f=t.closest('form'),sk=f&&f.querySelector('.a-dk');if(!sk)return;sk.value=t.getAttribute('data-v');f.querySelectorAll('.dkt').forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});sk.dispatchEvent(new Event('change',{bubbles:true}))});
+  document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.mkt');if(t){var mf=t.closest('form'),ms=mf&&mf.querySelector('.k-mks');if(!ms)return;ms.value=t.getAttribute('data-v');mf.querySelectorAll('.mkt').forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});ms.dispatchEvent(new Event('change',{bubbles:true}));return}var t=e.target.closest&&e.target.closest('.sjt');if(t){var sf=t.closest('form'),ss=sf&&sf.querySelector('.k-sjs');if(!ss)return;ss.value=t.getAttribute('data-v');sf.querySelectorAll('.sjt').forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});ss.dispatchEvent(new Event('change',{bubbles:true}));return}var t=e.target.closest&&e.target.closest('.kct');if(t){var kf=t.closest('form'),ks=kf&&kf.querySelector('.k-card');if(!ks)return;ks.value=t.getAttribute('data-v');kf.querySelectorAll('.kct').forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});ks.dispatchEvent(new Event('change',{bubbles:true}));return}var t=e.target.closest&&e.target.closest('.dkt');if(!t)return;var f=t.closest('form'),sk=f&&f.querySelector('.a-dk');if(!sk)return;sk.value=t.getAttribute('data-v');f.querySelectorAll('.dkt').forEach(function(x){var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});sk.dispatchEvent(new Event('change',{bubbles:true}))});
   onEnt('submit',function(e){
     e.preventDefault();
     var f=e.target;if(!f.classList.contains('add')||!canWrite)return;
@@ -7356,7 +7364,7 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
   });
 
   $('kSelClear').addEventListener('click',function(){kSel=null;kFl='';paintCardSummary();paintSel()});
-  document.querySelector('#v-kartlar .kseg').addEventListener('click',function(e){var b=e.target.closest('[data-kseg]');if(!b)return;var v=b.getAttribute('data-kseg'),sec=$('v-kartlar');sec.setAttribute('data-kseg',v);[].forEach.call(this.children,function(x){x.setAttribute('aria-selected',String(x===b))});if(v==='indirim')$('kDiscBox').open=true;if(v==='islem')$('kRecentBox').open=true;try{segAll()}catch(x){}});
+  document.querySelector('#v-kartlar .kseg').addEventListener('click',function(e){var b=e.target.closest('[data-kseg]');if(!b)return;var v=b.getAttribute('data-kseg'),sec=$('v-kartlar');if(sec.getAttribute('data-kseg')!==v){sec.setAttribute('data-kseg',v);suzSil();paintCardList();paintCardSummary()}[].forEach.call(this.children,function(x){x.setAttribute('aria-selected',String(x===b))});if(v==='indirim')$('kDiscBox').open=true;if(v==='islem')$('kRecentBox').open=true;try{segAll()}catch(x){}});
   $('kSelList').addEventListener('click',function(e){
     var del=e.target.closest('.e-del');if(!del||!canWrite)return;
     var o=cardEntryOf(del);if(!o)return;
@@ -10050,6 +10058,11 @@ html:not(#_):not(#_):not(#_) body .kr-list .on .kdw-ar{transform:rotate(180deg);
 html:not(#_):not(#_):not(#_) body .kr-list .kdw-x{display:block;margin:0 calc(var(--krb,0px)*-1);padding:0;list-style:none;border:solid var(--line);border-width:1px 0}
 html:not(#_):not(#_):not(#_) body .kr-list .kdw-x:first-child{border-top:0}
 html:not(#_):not(#_):not(#_) body .kr-list .kdw-x:last-child{border-bottom:0}
+.vur{position:relative}
+.vur::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:var(--accent);opacity:0;pointer-events:none;animation:vur 2.4s ease-in-out .35s both}
+@keyframes vur{0%,50%,100%{opacity:0}24%{opacity:.17}74%{opacity:.11}}
+@media (prefers-reduced-motion:reduce){.vur::after{animation-name:vur1}}
+@keyframes vur1{0%,100%{opacity:0}35%,65%{opacity:.12}}
 html:not(#_):not(#_):not(#_) body .kr-list .kdw-x>.kdw-r{padding:10px calc(4px + var(--krb,0px));background:color-mix(in srgb,var(--fg) 4%,transparent)}
 /* v6.2 · parçalı sipariş: bankadaki gibi tek satır toplam, parçaları altında */
 html:not(#_):not(#_):not(#_) body .kr-list .kr-sip{display:grid;grid-template-columns:40px minmax(0,1fr) auto 18px;align-items:center;gap:12px;min-height:62px;margin:0;padding:10px 4px 6px;list-style:none;color:var(--fg)}
@@ -11284,7 +11297,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     measurementId: "G-Y5BFFJP9D7"
   };
 
-  const APP_VERSION = "6.4";   // Her değişiklikte artır: 1.5, 1.6...
+  const APP_VERSION = "6.5";   // Her değişiklikte artır: 1.5, 1.6...
   const IS_LOCAL_TEST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 
   const app = initializeApp(firebaseConfig);
