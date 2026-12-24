@@ -5106,11 +5106,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
   function fxBtn(){return canWrite?'<button type="button" class="e-fix" title="Kampanya indirimi gir / düzelt" aria-label="Kampanya indirimi gir / düzelt"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><path d="M14.5 9.5l-5 5"/></svg></button>':''}
   function fxBadge(e){return e.dc>0?'<span class="svb fxb">Kampanya −'+money2(e.dc)+'</span>':''}
   function fxPanel(e){var on=e.dc>0;return '<div class="fx-p"><label class="chk"><input type="checkbox" class="fx-c"'+(on?' checked':'')+'> Kampanya var</label><label class="f fx-aw"'+(on?'':' hidden')+'><span>İndirim tutarı (₺)</span><input class="amt num fx-a" inputmode="decimal" placeholder="0,00" autocomplete="off" value="'+(on?nf2.format(e.dc):'')+'"></label><div class="rf-h hint">'+(e.pm==='d'?'Debit kart: indirim ilgili hesaba geri eklenir, gider tutarı düşer.':e.pm==='c'?'Nakit: indirim cüzdana geri eklenir.':'Kredi kartı: indirim ekstre tutarından düşülür.')+'</div><div class="rf-b"><button type="button" class="xbtn fx-ok">Uygula</button><button type="button" class="xbtn fx-no">Vazgeç</button></div></div>'}
-  function instPill(e){
-    var k=0,n=0;
-    if(e.g){var l=gpEntries(e.g);n=l.length;for(var i=0;i<l.length;i++)if(l[i].e===e){k=i+1;break}}
-    if(!(k&&n>1)&&e.ti>0&&e.tn>1){k=e.ti;n=e.tn}
-    return (k&&n>1)?' <span class="pill inst">Taksit '+k+'/'+n+'</span>':''}
+  function instPill(e){var q=instOf(e);return q?' <span class="pill inst">Taksit '+q.k+'/'+q.n+'</span>':''}
   function instSibs(g,id){
     var all=[],base=null;
     for(var m=0;m<12;m++)state.cards[m].forEach(function(x){all.push(x);if(x.i===id)base=x});
@@ -5153,7 +5149,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
   function kSelGo(){var sb=$('kSelBox');if(sb&&!sb.hidden)try{sb.scrollIntoView({block:'start',behavior:'smooth'})}catch(z){}}
   /* indirimin bağlı olduğu harcama (taksitliyse bütün taksitlerin toplamı) */
   function kBagli(e){var p=e.lk&&kFindWithM(e.lk);if(!p)return '';
-    var L=p.e.g?gpEntries(p.e.g).filter(function(o){return !o.e.lk&&o.e.t===p.e.t}):[p],q=isoParts(p.e.d),k=cardTarget(p.e),tot=L.reduce(function(x,o){return x+kGross(o.e)},0);
+    var L=p.e.g?instPart(p.e):[p.e],q=isoParts(p.e.d),k=cardTarget(p.e),tot=L.reduce(function(x,o){return x+kGross(o)},0);
     return 'Harcama: '+[kStripInst(p.e.n).trim()||kEntBrand(p.e)||(k?itemLabel(k):''),q?q.d+' '+MONTHS[q.m]:'',money2(r2(tot))+'\u00a0₺'].filter(Boolean).join(' · ')}
   var kDwOpen={},kDwX=null;
   /* v3.4 · kart işlem satırları: logo/simge karosu + ad + tarih·marka, tutar sağa hizalı, sabit satır yüksekliği */
@@ -5185,9 +5181,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
   function kEntBrand(e){return String(e.ec||(e.sv&&e.sv[0])||e.mk||'')}
   function paintCardList(){
     try{var _km={},_kb={},_kr=[];state.cards[state.sel].forEach(function(e){if(kSel&&e.card!==kSel)return;var t=typeById(e.t);if(t&&t.kind==='disc')return;var a=+e.a||0;var _kk=e.ec||(e.sv&&e.sv[0])||'';if(_kk){_km[_kk]=r2((_km[_kk]||0)+a);if(!e.ec)_kb[_kk]=1}
-        var k=0,n=0,rem=0;if(e.g){var gl=gpEntries(e.g);n=gl.length;for(var i=0;i<gl.length;i++){if(gl[i].e===e)k=i+1;else if(k)rem+=+gl[i].e.a||0}}
-        if(!(k&&n>1)&&e.ti>0&&e.tn>1){k=e.ti;n=e.tn;rem=a*(n-k)}
-        if(k&&n>1){var cd=cardById(e.card),k2=cardTarget(e);_kr.push({nm:kStripInst(e.n).trim()||(k2?itemLabel(k2):(t?t.name:'Kart harcaması')),cd:cd?cd.name:'',k:k,n:n,a:a,rem:rem,ic:kRowIco(e)})}});
+        var q=instOf(e);if(q){var cd=cardById(e.card),k2=cardTarget(e);_kr.push({nm:kStripInst(e.n).trim()||(k2?itemLabel(k2):(t?t.name:'Kart harcaması')),cd:cd?cd.name:'',k:q.k,n:q.n,a:a,rem:q.rem,ic:kRowIco(e)})}});
       ecrPaint('kEcr',_km,Object.keys(_kb).length?'E-ticaret ve markalar':'E-ticaret');insPaint('kInsD','kInsB','kInsT',_kr)}catch(x){}
     var rc=state.cards[state.sel].filter(function(e){return !kMkF||kEntBrand(e)===kMkF}).slice().sort(function(a,b){return (b.d||'').localeCompare(a.d||'')});
     $('kList').innerHTML=rc.length?kDrawers(rc):'<li class="empty-e">Bu ay için kart girişi yok.</li>';
@@ -5324,7 +5318,7 @@ html body #v-takvim .mpick.tk-mp button{min-height:40px;padding:0 2px;font-size:
       var t=typeById(e.t),isD=t&&t.kind==='disc',a=+e.a||0,amt=isD?-e.a:e.a;
       per[e.card]=(per[e.card]||0)+amt;total+=amt;cn[e.card]=(cn[e.card]||0)+1;
       if(isD){dc[e.card]=(dc[e.card]||0)+a;dT+=a}else{gr[e.card]=(gr[e.card]||0)+a;gT+=a}
-      if(e.g||(e.ti>0&&e.tn>1))ins[e.card]=(ins[e.card]||0)+1;
+      if(!isD&&(e.g||(e.ti>0&&e.tn>1)))ins[e.card]=(ins[e.card]||0)+1;
     });
     $('kTitle').textContent='Ekstre toplamları';
     var cs=cfg.cards.filter(function(c){return cn[c.id]||c.id===kSel});
@@ -5668,7 +5662,7 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     kRec=kRec.filter(function(r){return kRefEnts(r).length});
     var rh='';
     kRec.forEach(function(r,ix){
-      var ents=kRefEnts(r),e0=ents[0].e,n=e0.sg?ents.filter(function(o){return o.e.t===e0.t}).length:ents.length,tot=r2(ents.reduce(function(x,y){return x+(+y.e.a||0)},0));
+      var ents=kRefEnts(r),e0=ents[0].e,n=e0.g?(instOf(e0)||{n:1}).n:e0.sg?1:ents.length,tot=r2(ents.reduce(function(x,y){return x+(+y.e.a||0)},0));
       var cd=cardById(e0.card),ty=typeById(e0.t),tn=ty?(ty.kind==='exp'&&ty.target&&ITEMS[ty.target]?ITEMS[ty.target].it[1]:ty.name):'';
       if(e0.ec)tn=e0.sg?e0.ec+' · parçalı':e0.ec+(tn?' · '+tn:'');
       if(e0.sv&&e0.sv.length)tn+=(tn?' · ':'')+e0.sv[0];
@@ -6040,6 +6034,9 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     /* v2.1 · Sıralama girişin uygulamada oluşturulma zamanına (at) göre; damgasız eski girişler kendi tarihine göre, damgalıların arkasından.
        Aynı anda oluşan taksit / otomatik ödeme serileri tek satır gösterilir. */
     function put(r,e){r.t=+e.at>1?+e.at:0;r.c=r.t?isoD(new Date(r.t)):r.k;r.q=seq++;
+      if(r.card&&e.g){var pk='p|'+e.g+'|'+e.t+'|'+kStripInst(e.n),o1=grp[pk];
+        if(o1){o1.cnt++;o1.sum+=r.a;if(r.k&&(!o1.k||r.k<o1.k)){o1.k=r.k;o1.m=r.m;o1.id=r.id}return}
+        if(r.t){r.cnt=1;r.sum=r.a;r.ti=(instOf(e)||{}).n||0;grp[pk]=r}rows.push(r);return}
       var gk=r.t?(e.g||e.au||(+e.tn>1?'tn:'+r.n:'')):'';
       if(gk){gk=Math.floor(r.t)+'|'+gk;var o=grp[gk];if(o){o.cnt++;if(e.g)o.sum+=r.a;if(r.k&&(!o.k||r.k<o.k)){o.k=r.k;o.m=r.m;o.id=r.id}return}r.cnt=1;r.sum=r.a;r.ig=!!e.g;grp[gk]=r}
       rows.push(r)}
@@ -6049,7 +6046,7 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
       (state.cards[m]||[]).forEach(function(e){cardRow(e,m)})}
     (state.over||[]).forEach(function(e){cardRow(e,-1)});
     if(!rows.length){box.hidden=true;box.innerHTML='';box._R=[];return}
-    rows.forEach(function(r){if(r.cnt>1&&r.ig){r.a=r2(r.sum);r.n+=' · '+r.cnt+' taksit'}});
+    rows.forEach(function(r){if(r.ti){r.a=r2(r.sum);r.n+=' · '+(r.cnt<r.ti?'kalan '+r.cnt:r.ti)+' taksit'}else if(r.cnt>1&&r.ig){r.a=r2(r.sum);r.n+=' · '+r.cnt+' taksit'}});
     rows.sort(function(x,y){return (y.t-x.t)||(x.t?0:(y.k>x.k?1:y.k<x.k?-1:0))||(y.q-x.q)});
     var day=rows[0].c;
     rows=rows.filter(function(r){return r.c===day}).slice(0,10);
@@ -6867,10 +6864,10 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
   /* aynı kart + aynı tutar: tekil girişte tutar, taksitli grupta grup toplamı karşılaştırılır */
   function findKDup(card,a){var A=r2(a),G={},hit=null;
     function chk(e){if(hit||!e||e.card!==card)return;var t=typeById(e.t);if(t&&t.kind==='disc')return;
-      if(e.g){if(!G[e.g])G[e.g]={s:0,e:e,n:0};G[e.g].s+=+e.a||0;G[e.g].n++;return}
+      if(e.g){if(!G[e.g])G[e.g]={s:0,e:e};G[e.g].s+=+e.a||0;return}
       if(Math.abs((+e.a||0)-A)<0.005)hit={d:e.d,n:e.n}}
     state.cards.forEach(function(l){(l||[]).forEach(chk)});(state.over||[]).forEach(chk);
-    if(!hit)Object.keys(G).forEach(function(k){var o=G[k];if(!hit&&Math.abs(r2(o.s)-A)<0.005)hit={d:o.e.d,n:o.e.n,tn:+o.e.tn||o.n}});
+    if(!hit)Object.keys(G).forEach(function(k){var o=G[k];if(!hit&&Math.abs(r2(o.s)-A)<0.005)hit={d:o.e.d,n:o.e.n,tn:(instOf(o.e)||{}).n}});
     return hit}
   $('kForm').addEventListener('input',function(e){var t=e.target;if(!t.classList||!(t.classList.contains('k-amt')||t.classList.contains('k-card')))return;var f=this;f._dupSig=null;var w=f.querySelector('.k-dupw');if(w)w.hidden=true;var sb=f.querySelector('.k-submit');if(sb&&sb.textContent==='Yine de ekle')sb.textContent='Kaydet'});
   $('kForm').addEventListener('change',function(e){var t=e.target;if(t.classList&&t.classList.contains('k-card')){this._dupSig=null;var w=this.querySelector('.k-dupw');if(w)w.hidden=true;var sb=this.querySelector('.k-submit');if(sb&&sb.textContent==='Yine de ekle')sb.textContent='Kaydet'}});
@@ -7202,7 +7199,16 @@ ECO_IMG['ıkea']=ECO_IMG.ikea;ECO_IMG['amazon']="data:image/webp;base64,UklGRkZ8
     var sb=f.querySelector('.k-submit');if(sb)sb.textContent='Güncelle';
     ($('qxRec').hidden?f:$('qxRec')).scrollIntoView({behavior:'smooth',block:'start'});
     return true}
-  function gpEntries(g){var o=[];for(var m=0;m<12;m++)state.cards[m].forEach(function(x){if(x.g===g)o.push({e:x,m:m})});state.over.forEach(function(x){if(x.g===g)o.push({e:x,m:-1})});o.sort(function(a,b){return (a.e.d||'').localeCompare(b.e.d||'')});return o}
+  function gpEntries(g){var o=[];for(var m=0;m<12;m++)state.cards[m].forEach(function(x){if(x.g===g&&!x.lk)o.push({e:x,m:m})});state.over.forEach(function(x){if(x.g===g&&!x.lk)o.push({e:x,m:-1})});o.sort(function(a,b){return (a.e.d||'').localeCompare(b.e.d||'')});return o}
+  /* v6.0 · taksit bilgisi: sıra ve sayı kaydın kendi “Taksit 2/3” yazısından okunur (yoksa tarihlerinden sayılır).
+     Parçalı alışverişte her parça kendi taksitleriyle hesaplanır; bağlı indirimler taksit sayılmaz. */
+  function instNo(e){return /Taksit (\d+)\/(\d+)$/.exec(e.n||'')}
+  function instPart(e){var b=kStripInst(e.n),c={},p=0;
+    return gpEntries(e.g).filter(function(o){if(o.e.t!==e.t||kStripInst(o.e.n)!==b)return false;var q=instNo(o.e),k=q?q[1]:o.e.d;o.p=c[k]=(c[k]||0)+1;if(o.e===e)p=o.p;return true}).filter(function(o){return o.p===p}).map(function(o){return o.e})}
+  function instOf(e){var k=0,n=0,rem=0;if(!e||e.lk)return null;
+    if(e.g){var L=instPart(e),i=L.indexOf(e),q=instNo(e);k=q?+q[1]:i+1;n=q?+q[2]:L.length;L.forEach(function(x,j){var z=q&&instNo(x);if(z?+z[1]>k:j>i)rem+=+x.a||0})}
+    if(!(k&&n>1)&&e.ti>0&&e.tn>1){k=+e.ti;n=+e.tn;rem=(+e.a||0)*(n-k)}
+    return k&&n>1?{k:k,n:n,rem:rem}:null}
   function gpLine(p){var tot=+p.getAttribute('data-tot'),sm=0;p.querySelectorAll('.gp-a').forEach(function(i){sm+=parseNum(i.value)||0});sm=r2(sm);var df=r2(sm-tot),w=p.querySelector('.gp-sum');w.style.color=df?'var(--bad)':'';w.innerHTML='Taksitler toplamı <b>'+money2(sm)+'</b> / '+money2(tot)+(df?' · fark <b>'+money2(df)+'</b> · ⚠ toplam eşit olmadan kaydedilmez':' · <b>tutarlar eşit ✓</b>')}
   $('v-kartlar').addEventListener('click',function(e){
     var gb=e.target.closest('.e-gear'),li;
@@ -11101,7 +11107,7 @@ html:not(#_) body #pzHm .pz-dn0{margin:4px 2px 2px;font-size:.84rem;color:var(--
     measurementId: "G-Y5BFFJP9D7"
   };
 
-  const APP_VERSION = "5.9";   // Her değişiklikte artır: 1.5, 1.6...
+  const APP_VERSION = "6.0";   // Her değişiklikte artır: 1.5, 1.6...
   const IS_LOCAL_TEST = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 
   const app = initializeApp(firebaseConfig);
