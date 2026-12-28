@@ -26,7 +26,7 @@ function pageNetworkFirst(req) {
     fetch(req, { cache: 'no-cache' })
       .then((res) => {
         clearTimeout(timer);
-        if (res && res.ok) {
+        if (res && res.ok && /^text\/html/.test(res.headers.get('content-type') || '')) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put('./index.html', copy));
         }
@@ -44,7 +44,12 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate') { e.respondWith(pageNetworkFirst(req)); return; }
+  if (req.mode === 'navigate') {
+    // yalnızca uygulamanın kendi sayfası: aynı klasördeki başka bir dosya açılırsa çevrimdışı kopyanın yerine geçmez
+    const kok = new URL('./', self.location.href).pathname;
+    if (url.pathname === kok || url.pathname === kok + 'index.html') e.respondWith(pageNetworkFirst(req));
+    return;
+  }
   e.respondWith(
     caches.match(req).then((m) => m || fetch(req).then((res) => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
