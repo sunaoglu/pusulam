@@ -3,8 +3,8 @@
      telefondaki kopya açılır. Böylece yeni sürüm hemen gelir, çevrimdışıyken de uygulama açılır.
    - Simgeler ve tanım dosyası: telefondaki kopyadan verilir.
    - Firebase, döviz kaynakları gibi başka sitelere giden isteklere hiç dokunulmaz. */
-const CACHE = 'pusulam-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './pusulam-192.png', './pusulam-512.png'];
+const CACHE = 'pusulam-v2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './logo-cam-180.png', './logo-cam-192.png', './logo-cam-512.png', './logo-origami-180.png', './logo-ag-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
